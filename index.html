@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Road to N1">
 <meta name="theme-color" content="#1f45c9">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Road to N1</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -335,6 +336,11 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();head()});
 render();gsync();
+// --- mise à jour automatique (écran d'accueil iPhone) ---
+const VER='2026-12-14.2';
+async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
+ const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
+upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
 }
 </script>
 </body>
