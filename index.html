@@ -10,7 +10,7 @@
 <title>Road to N1</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Application mobile de préparation physique pour joueur de badminton, hors du terrain. On règle ses jours et heures de badminton et de salle de sport, et l'app génère un programme de musculation, pliométrie et prévention en cycles de quatre semaines, avec cases à cocher par exercice. Un suivi du classement et des points montre la progression vers le niveau N1. Style appli sportive bleu vif avec accent corail, barre d'onglets en bas.">
+<meta name="claude:search" content="Application mobile de préparation physique pour joueur de badminton, hors du terrain. On règle ses jours et heures de badminton et de salle de sport, et l'app génère un programme de musculation, pliométrie et prévention en cycles de quatre semaines, avec cases à cocher par exercice. Le classement du joueur s'affiche sur une échelle de P12 à N1 en haut de l'écran. Style appli sportive bleu vif avec accent corail, barre d'onglets en bas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -86,10 +86,9 @@ input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--li
 .btn{min-height:48px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;width:100%;margin-top:14px}
 .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:none;color:var(--acc);border:1px solid var(--acc)}
-.hist{width:100%;height:150px;display:block;margin-top:8px}
 .hl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .hl button{border:0;background:none;color:var(--mute);min-width:44px;min-height:32px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{border:0;background:none;min-height:62px;font-size:12px;font-weight:600;color:var(--mute);display:grid;place-items:center;gap:2px;padding:6px 0}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--blue)}
@@ -106,17 +105,15 @@ nav button.on{color:var(--blue)}
 <body>
 <header><div class="wrap">
   <div class="top"><div><h1>Road to N1</h1><small id="hName">Préparation physique badminton</small></div>
-  <div class="pts" id="hPts">0<span>points</span></div></div>
+  <div class="pts" id="hPts">—<span>classement</span></div></div>
   <div class="ladder" id="ladder"></div>
-  <div class="bar"><i id="hBar" style="width:0"></i></div>
   <div class="lbl"><span id="hFrom">—</span><span id="hTo">Objectif N1</span></div>
 </div></header>
 <main><div class="wrap" id="view"></div></main>
 <nav id="nav">
   <button data-t="jour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aujourd'hui</button>
   <button data-t="semaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</button>
-  <button data-t="classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Classement</button>
-  <button data-t="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Réglages</button>
+  <button data-t="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -193,7 +190,7 @@ const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const dow=d=>(d.getDay()+6)%7;
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-dow(x));return x};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const def=()=>({updated:0,nom:'',rang:'P10',points:0,cible:2000,hist:[],bad:{1:'20:00',3:'20:00'},gym:{0:'18:30',2:'18:30',5:'10:00'},tournoi:'',start:iso(monday(new Date())),done:{}});
+const def=()=>({updated:0,nom:'',rang:'P10',bad:{1:'20:00',3:'20:00'},gym:{0:'18:30',2:'18:30',5:'10:00'},tournoi:'',start:iso(monday(new Date())),done:{}});
 let S=def();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(def(),r)}catch(e){}
 let tab='jour',sel=iso(new Date()),db=null,ref=null,ready=false,pend=false,tm=0;
@@ -260,10 +257,9 @@ function prog(date,it){const k=date+'|'+it.id,on=S.done[k]||[];return{k,on,n:it.
 // --- header ---
 function head(){
  const r=RANKS.indexOf(S.rang);document.getElementById('ladder').innerHTML=RANKS.slice(1).map((x,i)=>`<div class="${i+1===r?'cur':i+1<r?'past':''}${x==='N1'&&r!==12?' goal':''}">${x}</div>`).join('');
- document.getElementById('hPts').innerHTML=esc(Math.round(S.points))+'<span>points</span>';
- const pc=Math.max(0,Math.min(100,S.cible?S.points/S.cible*100:0));document.getElementById('hBar').style.width=pc+'%';
- document.getElementById('hFrom').textContent=S.rang+' · '+Math.round(pc)+' %';
- document.getElementById('hTo').textContent=S.points>=S.cible?'Seuil N1 atteint':'Encore '+Math.round(S.cible-S.points)+' pts vers N1';
+ document.getElementById('hPts').innerHTML=esc(S.rang)+'<span>classement</span>';
+ const left=12-r;document.getElementById('hFrom').textContent=r>=12?'':'Actuellement '+S.rang;
+ document.getElementById('hTo').textContent=r>=12?'Objectif N1 atteint':left+' échelon'+(left>1?'s':'')+' avant N1';
  document.getElementById('hName').textContent=S.nom?S.nom+' · préparation physique':'Préparation physique badminton'}
 
 // --- views ---
@@ -300,21 +296,11 @@ function streak(){let n=0,d=new Date();for(let i=0;i<365;i++){const k=iso(d),its
  const ok=its.length?its.every(it=>{const g=prog(k,it);return g.c===g.n}):true;
  if(its.length&&ok)n++;else if(its.length&&i>0)break;d.setDate(d.getDate()-1)}return n}
 
-V.classement=()=>{
- const h=S.hist.slice().sort((a,b)=>a.d.localeCompare(b.d));
- return `<div class="card"><h2>Mon classement</h2><div class="row"><div><label for="fRang">Classement</label><select id="fRang">${RANKS.map(r=>`<option ${r===S.rang?'selected':''}>${r}</option>`).join('')}</select></div>
- <div><label for="fPts">Points</label><input id="fPts" type="number" inputmode="decimal" step="any" value="${esc(S.points)}"></div></div>
- <label for="fCible">Points visés pour N1</label><input id="fCible" type="number" inputmode="decimal" step="any" value="${esc(S.cible)}">
- <div class="note">Ajuste ce seuil selon la grille FFBaD de la saison en cours.</div>
- <button class="btn" id="bLog">Enregistrer et ajouter à l’historique</button></div>
- <div class="card"><h2>Progression</h2><div class="muted">${h.length?h.length+' relevé'+(h.length>1?'s':''):'Aucun relevé pour l’instant'}</div>
- ${h.length>1?'<svg class="hist" id="chart"></svg>':''}
- ${h.slice().reverse().map(x=>`<div class="hl"><span>${parse(x.d).toLocaleDateString('fr-FR')}</span><span><b>${esc(x.r)}</b> · ${esc(x.p)} pts</span><button data-del="${esc(x.d)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>`};
-
 V.reglages=()=>{
  const sec=(k,t,b)=>`<div class="card"><h2>${t}</h2><div class="chips">${DAYS.map((n,i)=>`<button class="chip ${S[k][i]!=null?'on':''} ${b?'b':''}" data-tg="${k}" data-d="${i}" aria-pressed="${S[k][i]!=null}">${n.slice(0,2)}</button>`).join('')}</div>
  <div class="times">${Object.keys(S[k]).sort().map(i=>`<div><span>${DAYS[i]}</span><input type="time" data-tm="${k}" data-d="${i}" value="${esc(S[k][i])}" aria-label="Heure ${DAYS[i]}"></div>`).join('')}</div></div>`;
- return `<div class="card"><h2>Profil</h2><label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom"></div>
+ return `<div class="card"><h2>Profil</h2><label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom">
+ <label for="fRang">Classement actuel</label><select id="fRang">${RANKS.map(r=>`<option ${r===S.rang?'selected':''}>${r}</option>`).join('')}</select></div>
  ${sec('bad','Séances de badminton',1)}${sec('gym','Jours de salle',0)}
  <div class="card"><h2>Tournoi</h2><div class="muted">La semaine avant le tournoi, le programme passe en affûtage.</div><label for="fTour">Prochain tournoi</label><input id="fTour" type="date" value="${esc(S.tournoi)}"></div>
  <div class="card"><h2>Sauvegarde en ligne</h2>
@@ -327,19 +313,8 @@ V.reglages=()=>{
  <div class="card"><h2>Cycle</h2><div class="muted">Début du cycle : semaine du ${parse(S.start).toLocaleDateString('fr-FR')}</div>
  <button class="btn alt" id="bCycle">Redémarrer le cycle cette semaine</button><button class="btn warn" id="bReset">Tout effacer</button></div>`};
 
-function chart(){const svg=document.getElementById('chart');if(!svg)return;
- const h=S.hist.slice().sort((a,b)=>a.d.localeCompare(b.d)),W=svg.clientWidth||300,H=150,pd=24;
- const ps=h.map(x=>+x.p),mn=Math.min(...ps),mx=Math.max(...ps),rg=mx-mn||1;
- const pt=h.map((x,i)=>[pd+(W-2*pd)*i/(h.length-1),H-pd-(H-2*pd)*(+x.p-mn)/rg]);
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- svg.innerHTML=`<polyline points="${pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#1f45c9" stroke-width="3" stroke-linejoin="round"/>`+
-  pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ff5a36"/>`).join('')+
-  `<text x="${pt[pt.length-1][0]}" y="${pt[pt.length-1][1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${esc(ps[ps.length-1])}</text>`}
-const ro=new ResizeObserver(chart);
-
 function render(){head();document.getElementById('view').innerHTML=V[tab]();
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const c=document.getElementById('chart');if(c){ro.disconnect();ro.observe(c);chart()}}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));}
 
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(tab==='jour')sel=sel||iso(new Date());render();scrollTo(0,0)});
 document.getElementById('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
@@ -348,8 +323,6 @@ document.getElementById('view').addEventListener('click',e=>{const b=e.target.cl
  else if(D.wk){const d=parse(sel);d.setDate(d.getDate()+ +D.wk);sel=iso(d);render()}
  else if(D.day){sel=D.day;tab='jour';render();scrollTo(0,0)}
  else if(D.tg){const k=D.tg,i=D.d;if(S[k][i]!=null)delete S[k][i];else S[k][i]=k==='bad'?'20:00':'18:30';save();render()}
- else if(D.del){S.hist=S.hist.filter(x=>x.d!==D.del);save();render()}
- else if(b.id==='bLog'){const k=iso(new Date());S.hist=S.hist.filter(x=>x.d!==k).concat({d:k,r:S.rang,p:S.points});save();render();toast('Classement enregistré')}
  else if(b.id==='gOn'){const t=document.getElementById('fTok').value.trim();if(!t)return;CL={tok:t};saveCL();render();gsync()}
  else if(b.id==='gNow'){gReady?gpush():gsync()}
  else if(b.id==='gOff'){CL={};saveCL();gReady=false;render();toast('Appareil déconnecté')}
@@ -358,7 +331,7 @@ document.getElementById('view').addEventListener('click',e=>{const b=e.target.cl
  else if(b.id==='bReset'){if(b.dataset.sure){S=def();save();render();toast('Données effacées')}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}});
 document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  if(t.id==='fImp'){const f=t.files[0];if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!o.gym)throw 0;S=Object.assign(def(),o);save();render();toast('Copie importée')}).catch(()=>toast('Fichier non reconnu'));return}
- if(t.id==='fRang')S.rang=t.value;else if(t.id==='fPts')S.points=+t.value||0;else if(t.id==='fCible')S.cible=+t.value||0;
+ if(t.id==='fRang')S.rang=t.value;
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();head()});
 render();gsync();
