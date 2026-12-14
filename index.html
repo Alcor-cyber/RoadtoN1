@@ -32,8 +32,8 @@ header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) +
 .top small{display:block;opacity:.8;font-size:14px}
 .pts{text-align:right;font-family:"Barlow Condensed";font-size:30px;font-weight:700;line-height:1}
 .pts span{display:block;font:500 13px Inter;opacity:.8}
-.ladders{display:grid;gap:5px;margin-top:16px}.ladder{display:grid;grid-template-columns:50px repeat(12,minmax(0,1fr));gap:3px;align-items:center}.ladder span{font-size:12px;font-weight:600;opacity:.9}
-.ladder div{height:26px;border-radius:6px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.3px}
+.ladders{display:grid;gap:5px;margin-top:16px}.ladder{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:center}.ladder span{font-size:12px;font-weight:600;opacity:.9}
+.ladder div{height:34px;border-radius:6px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.3px}
 .ladder .past{background:rgba(255,255,255,.38)}
 .ladder .cur{background:#fff;color:var(--blue);transform:scale(1.1)}
 .ladder .goal{background:var(--acc);color:#fff}
@@ -264,11 +264,10 @@ function prog(date,it){const k=date+'|'+it.id,on=S.done[k]||[];return{k,on,n:it.
 const DISC=[['s','Simple'],['d','Double'],['m','Mixte']];
 function norm(){if(!S.rangs||typeof S.rangs!=='object'){const r=RANKS.includes(S.rang)?S.rang:'P10';S.rangs={s:r,d:r,m:r}}}
 function head(){norm();
- document.getElementById('ladder').innerHTML=DISC.map(([k,n])=>{const r=RANKS.indexOf(S.rangs[k]);
-  return `<div class="ladder"><span>${n}</span>${RANKS.slice(1).map((x,i)=>`<div class="${i+1===r?'cur':i+1<r?'past':''}${x==='N1'&&r!==12?' goal':''}">${x}</div>`).join('')}</div>`}).join('');
  const best=DISC.reduce((a,[k,n])=>RANKS.indexOf(S.rangs[k])>a.i?{i:RANKS.indexOf(S.rangs[k]),k,n}:a,{i:-1});
+ document.getElementById('ladder').innerHTML=`<div class="ladder">${RANKS.slice(1).map((x,i)=>`<div class="${i+1===best.i?'cur':i+1<best.i?'past':''}${x==='N1'&&best.i!==12?' goal':''}">${x}</div>`).join('')}</div>`;
  document.getElementById('hPts').innerHTML=esc(RANKS[best.i])+'<span>meilleur classement</span>';
- const left=12-best.i;document.getElementById('hFrom').textContent=DISC.map(([k,n])=>n[0]+' '+S.rangs[k]).join(' · ');
+ const left=12-best.i;document.getElementById('hFrom').textContent='En '+best.n.toLowerCase();
  document.getElementById('hTo').textContent=best.i>=12?'Objectif N1 atteint':left+' échelon'+(left>1?'s':'')+' avant N1';
  document.getElementById('hName').textContent=S.nom?S.nom+' · préparation physique':'Préparation physique badminton'}
 
@@ -349,7 +348,7 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.4';
+const VER='2026-12-14.5';
 async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
