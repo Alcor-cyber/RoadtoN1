@@ -104,6 +104,26 @@ nav button.on{color:var(--blue)}
 .acc summary::-webkit-details-marker{display:none}.acc summary h2{margin:0;font-size:24px}
 .chev{flex:none;width:12px;height:12px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin-top:-6px;transition:transform .2s}
 .acc[open] .chev{transform:rotate(225deg);margin-top:6px}.accb{padding:0 16px 16px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:12px 0 6px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.go.b{background:var(--acc)}.go svg{width:30px;height:30px}
+#run{position:fixed;inset:0;z-index:20;background:#0b1430;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 14px);overflow-y:auto}
+#run[hidden]{display:none}
+.rtop{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;text-align:center}
+.rtop b{display:block;font-family:"Barlow Condensed";font-size:20px;line-height:1.1}.rtop small{opacity:.7;font-size:14px;font-variant-numeric:tabular-nums}
+.rx0{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+.rbar{height:6px;background:rgba(255,255,255,.15);border-radius:6px;margin:12px 0 0;overflow:hidden}.rbar i{display:block;height:100%;background:var(--acc)}
+.rmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:18px 0}
+.rlab{font-weight:700;color:#ffb3a1;font-size:15px}
+.rname{font-family:"Barlow Condensed";font-size:38px;line-height:1.02;margin:0}
+.rcue{opacity:.75;margin:0;max-width:34ch}
+.rdots{display:flex;gap:6px;justify-content:center}.rdots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.2)}.rdots i.on{background:var(--ok)}.rdots i.cur{background:#fff}
+.rclock{font-family:"Barlow Condensed";font-size:96px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rclock.rest{color:#9fb4ff}
+.rreps{font-family:"Barlow Condensed";font-size:52px;font-weight:800;line-height:1}
+.rbtns{display:flex;gap:10px;justify-content:center;width:100%;flex-wrap:wrap}
+.rgo{min-height:64px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-weight:800;font-size:19px;padding:0 26px;width:100%;max-width:420px}
+.rsm{min-height:48px;min-width:72px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:0 14px}
+.rnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -123,6 +143,7 @@ nav button.on{color:var(--blue)}
   <button data-t="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="run" hidden></div>
 <script>
 {
 const RANKS=['NC','P12','P11','P10','D9','D8','D7','R6','R5','R4','N3','N2','N1'];
@@ -353,9 +374,10 @@ function head(){norm();
 const V={};
 V.jour=()=>{
  const dt=parse(sel),ph=phaseOf(sel),items=dayItems(sel);let tot=0,dn=0;
- const blocks=items.map(it=>{const g=prog(sel,it);if(it.id!=='rest'){tot+=g.n;dn+=g.c}
+ const blocks=items.map((it,ix)=>{const g=prog(sel,it);if(it.id!=='rest'){tot+=g.n;dn+=g.c}
   return `<div class="card"><span class="tag ${it.bad?'bad':''}">${it.bad?'Badminton':it.gym?'Salle':'Repos'}${it.time?' · '+esc(it.time):''}</span>
   <h2 style="margin-top:8px">${esc(it.t)}</h2><div class="muted">${esc(it.s)}${it.min?' · ≈ '+it.min+' min':''} · ${g.c}/${g.n}</div>
+  ${it.id!=='rest'?`<button class="go ${it.bad?'b':''}" data-go="${ix}">${it.bad?ICO.shuttle:ICO.dumbbell}<span>${g.c===g.n?'Refaire la séance':g.c?'Reprendre la séance':'Lancer la séance'}</span></button>`:''}
   ${it.gym?(S.poids?`<div class="note">Charges de départ estimées d’après votre profil : ajustez pour finir chaque série avec 2 répétitions en réserve.${advice().map(x=>'<br>'+esc(x)).join('')}</div>`:`<div class="note">Renseignez sexe, âge, taille et poids dans Profil pour obtenir vos charges.</div>`):''}
   ${it.ex.map((e,i)=>{const on=g.on.includes(i);return `<div class="ex ${on?'on':''}"><button class="ck ${on?'on':''}" data-k="${esc(g.k)}" data-i="${i}" aria-label="Fait : ${esc(e.n)}">${on?'✓':''}</button>
    <div><div class="nm">${esc(e.n)}</div><div class="rx">${esc(rx(e,it.gym?ph.i:0))}</div>${it.gym&&load(e,ph.i)?`<span class="kg">≈ ${load(e,ph.i)} kg</span>`:''}${e.cue?`<div class="cue">${esc(e.cue)}</div>`:''}</div></div>`}).join('')}
@@ -413,6 +435,7 @@ function render(){head();document.getElementById('view').innerHTML=V[tab]();
 
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(tab==='jour')sel=sel||iso(new Date());render();scrollTo(0,0)});
 document.getElementById('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.go!=null){rOpen(+D.go);return}
  if(D.k){const a=S.done[D.k]||[],i=+D.i;S.done[D.k]=a.includes(i)?a.filter(x=>x!==i):a.concat(i);if(!S.done[D.k].length)delete S.done[D.k];save();render()}
  else if(D.nav){const d=parse(sel);d.setDate(d.getDate()+ +D.nav);sel=iso(d);render()}
  else if(D.wk){const d=parse(sel);d.setDate(d.getDate()+ +D.wk);sel=iso(d);render()}
@@ -430,10 +453,82 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  else if(t.id==='fSexe')S.sexe=t.value;else if(t.id==='fAge')S.age=+t.value||'';else if(t.id==='fTaille')S.taille=+t.value||'';else if(t.id==='fPoids')S.poids=+t.value||'';
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
+// --- séance guidée ---
+const ICO={dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6v12M3.5 9v6M17.5 6v12M20.5 9v6M6.5 12h11"/></svg>',
+ shuttle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 16.5 5 3.5Q12 1.5 19 3.5l-4.5 13"/><path d="M12 16.5V2.6M6.6 8.2h10.8M7.6 11.5h8.8"/><path d="M9.5 16.5h5v1.5a2.5 2.5 0 0 1-5 0z" fill="currentColor"/></svg>'};
+let RUN=null,AC=null,WL=null;
+const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
+function beep(f,d){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+ g.gain.setValueAtTime(.35,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate(d>.2?300:80)}catch(e){}}
+async function wake(){try{if(navigator.wakeLock&&RUN)WL=await navigator.wakeLock.request('screen')}catch(e){}}
+function planOf(e,p){const t=rx(e,p),first=t.split(' · ')[0];let m,sets=1,work=0,label=first;
+ if(m=t.match(/^(\d+) × (\d+) min/)){sets=+m[1];work=m[2]*60}
+ else if(m=t.match(/^(\d+)(?:–\d+)? min/))work=m[1]*60;
+ else if(m=t.match(/^(\d+) × (\d+) s/)){sets=+m[1];work=+m[2]}
+ else if(m=t.match(/^(\d+) s$/))work=+m[1];
+ else if(m=t.match(/^(\d+) × (.+)$/)){sets=+m[1];label=m[2].split(' · ')[0]}
+ if(!work&&/^\d+$/.test(label))label+=' répétitions';
+ const per=/\/ (jambe|côté)/.test(t);if(work&&per){work*=2}
+ let rest=(m=t.match(/repos (\d+) min(?: (\d+))?/))?m[1]*60+(m[2]?30:0):(m=t.match(/repos (\d+) s/))?+m[1]:/^(\d+) × (\d+) min/.test(t)?120:({force:90,haut:75,plio:60,prev:25,core:25}[e.c]||30);
+ return{sets,work,rest,label:work?(per?mmss(work*500)+' par '+(t.includes('jambe')?'jambe':'côté'):first):label,per}}
+const cur=()=>RUN.it.ex[RUN.i];
+function rStartEx(i){RUN.i=i;RUN.set=1;RUN.pz=0;RUN.st=planOf(cur(),RUN.p).work?'ready':'reps';rr()}
+function rRest(sec,after){RUN.st='rest';RUN.after=after;RUN.end=Date.now()+sec*1000;RUN.pz=0;RUN.ls=0;rr()}
+function rDone(i){const k=RUN.date+'|'+RUN.it.id,a=S.done[k]||[];if(!a.includes(i)){S.done[k]=a.concat(i);save()}}
+function rFinishSet(){const pl=planOf(cur(),RUN.p);
+ if(RUN.set<pl.sets)return rRest(pl.rest,'set');
+ rDone(RUN.i);if(RUN.i>=RUN.it.ex.length-1){RUN.st='end';beep(660,.5);return rr()}
+ rRest(RUN.it.bad?15:Math.max(pl.rest,45),'ex')}
+function rEndRest(){if(RUN.after==='set'){RUN.set++;RUN.st=planOf(cur(),RUN.p).work?'ready':'reps';rr()}else rStartEx(RUN.i+1)}
+function rr(){const box=document.getElementById('run'),n=RUN.it.ex.length,it=RUN.it;
+ const top=`<div class="rtop"><button class="rx0" data-r="quit" aria-label="Fermer la séance">✕</button><div><b>${esc(it.t)}</b><small id="rEl">${mmss(Date.now()-RUN.t0)}</small></div><small>${Math.min(RUN.i+1,n)}/${n}</small></div>
+ <div class="rbar"><i style="width:${(RUN.st==='end'?n:RUN.i)/n*100}%"></i></div>`;
+ if(RUN.st==='end'){const g=prog(RUN.date,it);box.innerHTML=top+`<div class="rmain"><div class="rlab">Bravo</div><h1 class="rname">Séance terminée</h1>
+  <div class="rclock">${mmss(Date.now()-RUN.t0)}</div><p class="rcue">${g.c}/${g.n} exercices faits${it.bad?' · Bon entraînement !':' · Pensez à vous hydrater et à manger des protéines.'}</p>
+  <button class="rgo" data-r="quit">Fermer</button></div>`;return}
+ const e=cur(),pl=planOf(e,RUN.p),kg=it.gym?load(e,RUN.p):0,rest=RUN.st==='rest',nx=it.ex[RUN.i+1];
+ const left=RUN.pz||RUN.end-Date.now();
+ let mid='';
+ if(rest)mid=`<div class="rlab">Repos</div><div class="rclock rest" id="rClock">${mmss(left+999)}</div>
+  <p class="rcue">Ensuite : ${RUN.after==='set'?'série '+(RUN.set+1)+'/'+pl.sets+' · '+esc(e.n):esc(nx?nx.n:'')}</p>
+  <div class="rbtns"><button class="rsm" data-r="m15">−15 s</button><button class="rsm" data-r="${RUN.pz?'resume':'pause'}">${RUN.pz?'Reprendre':'Pause'}</button><button class="rsm" data-r="p15">+15 s</button></div>
+  <button class="rgo" data-r="skip">Passer le repos</button>`;
+ else if(RUN.st==='ready')mid=`<div class="rclock" id="rClock">${mmss(pl.work*1000)}</div><p class="rcue">${esc(pl.label)}${pl.per?' · bip à mi-temps pour changer':''}</p><button class="rgo" data-r="go">Démarrer le chrono</button>`;
+ else if(RUN.st==='work')mid=`<div class="rclock" id="rClock">${mmss(left+999)}</div><p class="rcue">${esc(pl.label)}</p>
+  <div class="rbtns"><button class="rsm" data-r="${RUN.pz?'resume':'pause'}">${RUN.pz?'Reprendre':'Pause'}</button><button class="rsm" data-r="skip">Terminer</button></div>`;
+ else mid=`<div class="rreps">${esc(pl.label)}</div><button class="rgo" data-r="set">Série terminée ✓</button>`;
+ box.innerHTML=top+`<div class="rmain">
+  ${rest&&RUN.after==='ex'?'':`<div class="rlab">${pl.sets>1?'Série '+RUN.set+'/'+pl.sets:'Exercice'}</div>`}
+  ${rest&&RUN.after==='ex'?'':`<h1 class="rname">${esc(e.n)}</h1>${kg?`<span class="kg">≈ ${kg} kg</span>`:''}${e.cue?`<p class="rcue">${esc(e.cue)}</p>`:''}
+  ${pl.sets>1?`<div class="rdots">${Array.from({length:pl.sets},(_,j)=>`<i class="${j+1<RUN.set||(rest&&j+1===RUN.set)?'on':j+1===RUN.set?'cur':''}"></i>`).join('')}</div>`:''}`}
+  ${mid}</div>
+  <div class="rnav"><button class="rsm" data-r="prev" ${RUN.i?'':'disabled'}>‹ Précédent</button><button class="rsm" data-r="next">${nx?'Suivant ›':'Finir'}</button></div>`}
+function rOpen(ix){const items=dayItems(sel),it=items[ix];if(!it)return;const ph=phaseOf(sel);
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+ const g=prog(sel,it);let i=it.ex.findIndex((e,j)=>!g.on.includes(j));if(i<0)i=0;
+ RUN={date:sel,it,p:it.gym?ph.i:0,t0:Date.now()};document.getElementById('run').hidden=false;document.body.style.overflow='hidden';wake();rStartEx(i)}
+function rClose(){RUN=null;document.getElementById('run').hidden=true;document.body.style.overflow='';try{WL&&WL.release()}catch(e){}WL=null;render()}
+document.getElementById('run').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!RUN)return;const a=b.dataset.r,now=Date.now();
+ if(a==='quit')rClose();
+ else if(a==='go'){const pl=planOf(cur(),RUN.p);RUN.st='work';RUN.end=now+pl.work*1000;RUN.half=pl.per?now+pl.work*500:0;RUN.ls=0;beep(880,.12);rr()}
+ else if(a==='set')rFinishSet();
+ else if(a==='pause'){RUN.pz=Math.max(1,RUN.end-now);rr()}
+ else if(a==='resume'){RUN.end=now+RUN.pz;if(RUN.half)RUN.half=0;RUN.pz=0;rr()}
+ else if(a==='skip'){RUN.st==='rest'?rEndRest():rFinishSet()}
+ else if(a==='m15'||a==='p15'){const d=a==='p15'?15e3:-15e3;if(RUN.pz)RUN.pz=Math.max(1000,RUN.pz+d);else RUN.end=Math.max(now+1000,RUN.end+d);rr()}
+ else if(a==='prev'){if(RUN.i)rStartEx(RUN.i-1)}
+ else if(a==='next'){rDone(RUN.i);if(RUN.i>=RUN.it.ex.length-1){RUN.st='end';rr()}else rStartEx(RUN.i+1)}});
+setInterval(()=>{if(!RUN)return;const el=document.getElementById('rEl');if(el)el.textContent=mmss(Date.now()-RUN.t0);
+ if((RUN.st==='rest'||RUN.st==='work')&&!RUN.pz){const left=RUN.end-Date.now(),c=document.getElementById('rClock');if(c)c.textContent=mmss(left+999);
+  const sec=Math.ceil(left/1000);if(sec<=3&&sec>0&&sec!==RUN.ls){RUN.ls=sec;beep(880,.08)}
+  if(RUN.st==='work'&&RUN.half&&Date.now()>=RUN.half){RUN.half=0;beep(520,.3)}
+  if(left<=0){beep(1320,.4);RUN.st==='rest'?rEndRest():rFinishSet()}}},250);
+document.addEventListener('visibilitychange',()=>{if(RUN&&document.visibilityState==='visible')wake()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.9';
-async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
+const VER='2026-12-14.10';
+async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
 }
