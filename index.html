@@ -11,7 +11,7 @@
 <title>Road to N1</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Application mobile de préparation physique pour joueur de badminton, hors du terrain. On règle ses jours et heures de badminton et de salle de sport, et l'app génère un programme de musculation, pliométrie et prévention en cycles de quatre semaines, avec cases à cocher par exercice. Le classement du joueur s'affiche sur une échelle de P12 à N1 en haut de l'écran. Style appli sportive bleu vif avec accent corail, barre d'onglets en bas.">
+<meta name="claude:search" content="Application mobile de préparation physique pour joueur de badminton, hors du terrain. On règle ses jours et heures de badminton et de salle de sport, et l'app génère un programme de musculation sur machines, pliométrie et prévention en cycles de quatre semaines, avec cases à cocher par exercice. Le classement du joueur s'affiche sur une échelle de P12 à N1 en haut de l'écran. Style appli sportive bleu vif avec accent corail, barre d'onglets en bas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -135,50 +135,54 @@ const RX={
  haut:['3 × 10 · repos 75 s','4 × 8 · repos 90 s','3 × 6 explosif · repos 90 s','2 × 10 · léger']
 };
 const E=(n,c,cue,r)=>({n,c,cue,r});
-const WARM=E('Échauffement','fix','Vélo ou rameur 6 min, mobilité hanches et chevilles, 2 séries légères du 1er exercice',['10 min','10 min','10 min','10 min']);
+const WARM=E('Échauffement','fix','Vélo, rameur ou elliptique 6 min, mobilité hanches et chevilles, 1 série légère des 2 premières machines',['10 min','10 min','10 min','10 min']);
 const SESS={
  legs:{t:'Force jambes',s:'Appuis, fentes, relances',h:2,ex:[WARM,
-  E('Squat barre (ou goblet)','force','Descente contrôlée, remonter vite. La base de tous les appuis'),
-  E('Fente bulgare','force','Genou dans l’axe du pied : c’est ta fente au filet'),
-  E('Soulevé de terre roumain','force','Dos plat, hanches en arrière : ischios et chaîne postérieure'),
-  E('Hip thrust','force','Serrer les fessiers 1 s en haut'),
-  E('Nordic curl','prev','Descendre le plus lentement possible : protège les ischios',['3 × 5','3 × 6','3 × 6','2 × 4']),
-  E('Copenhagen plank','core','Adducteurs : prévention des fentes larges'),
-  E('Mollets unilatéral debout','prev','3 s de descente, pause en bas')]},
+  E('Presse à cuisses','force','Pieds largeur d’épaules, descendre à 90°, pousser fort'),
+  E('Hack squat (ou squat à la Smith machine)','force','Dos collé au dossier, remonter vite : la base des appuis'),
+  E('Fente bulgare à la Smith machine','force','Genou dans l’axe du pied : c’est ta fente au filet'),
+  E('Leg curl assis','force','3 s de descente : protège les ischios dans les fentes'),
+  E('Leg extension unilatéral','prev','Pause 1 s en haut : stabilité du genou',['3 × 12 / jambe','3 × 10 / jambe','3 × 10 / jambe','2 × 12 / jambe']),
+  E('Machine adducteurs','prev','Contrôler l’ouverture : prévention des fentes larges'),
+  E('Machine abducteurs','prev','Buste penché en avant pour viser les fessiers'),
+  E('Mollets à la machine (ou presse)','prev','3 s de descente, pause étirée en bas')]},
  upper:{t:'Haut du corps & gainage',s:'Épaule de frappe solide, tronc rotatif',h:0,ex:[WARM,
-  E('Tractions (ou tirage vertical)','haut','Omoplates basses, menton au-dessus de la barre'),
-  E('Développé haltères incliné','haut','Un bras après l’autre en fin de série'),
-  E('Rowing haltère unilatéral','haut','Tirer le coude vers la hanche'),
-  E('Rotations externes à l’élastique','prev','Coude collé au corps : la coiffe du smash'),
-  E('Face pull','prev','Finir pouces vers l’arrière'),
-  E('Lancer médecine-ball en rotation','plio','Contre un mur, rotation des hanches d’abord'),
-  E('Pallof press','core','Résister à la rotation, bassin fixe'),
-  E('Planche latérale + élévation bras','core','Corps aligné, ne pas laisser tomber la hanche')]},
+  E('Tirage vertical à la poulie haute','haut','Omoplates basses, tirer vers le haut de la poitrine'),
+  E('Chest press à la machine','haut','Un bras après l’autre en fin de série'),
+  E('Rowing assis à la poulie basse','haut','Tirer les coudes vers les hanches, poitrine sortie'),
+  E('Développé épaules à la machine','haut','Amplitude contrôlée, ne pas cambrer'),
+  E('Rotations externes à la poulie','prev','Coude collé au corps : la coiffe du smash'),
+  E('Face pull à la poulie haute','prev','Corde vers les yeux, pouces vers l’arrière'),
+  E('Oiseau au pec deck inversé','prev','Deltoïdes arrière : équilibre l’épaule de frappe'),
+  E('Bûcheron à la poulie (haut → bas)','core','Rotation des hanches d’abord, comme un smash'),
+  E('Pallof press à la poulie','core','Résister à la rotation, bassin fixe')]},
  power:{t:'Explosivité & vitesse',s:'Premier pas, sauts, changements de direction',h:2,ex:[WARM,
-  E('Pogos (sauts chevilles)','plio','Genoux presque tendus, contact au sol très court',['3 × 15','4 × 15','4 × 20 vite','2 × 10']),
-  E('Squat sauté (ou trap bar jump)','plio','Charge légère, intention maximale'),
+  E('Presse à cuisses explosive','plio','Charge légère, pousser le plus vite possible',['3 × 8 · 40 % · repos 60 s','4 × 6 · 50 % · repos 90 s','5 × 5 vitesse max · repos 2 min','2 × 6 · léger']),
+  E('Squat sauté à la Smith machine','plio','Barre légère, atterrir genoux souples'),
   E('Box jump','plio','Atterrir silencieux, redescendre en marchant'),
   E('Sauts latéraux skater','plio','Tenir 1 s la réception sur une jambe'),
-  E('Fentes sautées alternées','plio','Simulation de la fente avant au filet'),
-  E('Sprints 5 m + shuffle latéral','fix','Départ au signal, freinage contrôlé',['6 répétitions · repos 45 s','8 répétitions · repos 45 s','8 répétitions · vitesse max · repos 60 s','4 répétitions']),
-  E('Dead bug','core','Bas du dos collé au sol')]},
+  E('Mollets sautés à la presse','plio','Genoux presque tendus, rebonds rapides',['3 × 12','4 × 12','4 × 15 vite','2 × 10']),
+  E('Sprints sur vélo d’assaut ou rameur','fix','Départ explosif, récupération complète',['6 × 8 s · repos 50 s','8 × 8 s · repos 50 s','8 × 10 s max · repos 60 s','4 × 8 s']),
+  E('Relevés de jambes à la chaise romaine','core','Monter sans balancer')]},
  endu:{t:'Cardio intermittent & prévention',s:'Tenir les longs échanges, articulations blindées',h:1,ex:[WARM,
-  E('Intermittent 15/15 (vélo, rameur ou course)','fix','15 s fort / 15 s facile : le rythme d’un échange',['2 × 8 min','2 × 10 min','3 × 8 min','1 × 8 min']),
+  E('Intermittent 15/15 au vélo, rameur ou tapis','fix','15 s fort / 15 s facile : le rythme d’un échange',['2 × 8 min','2 × 10 min','3 × 8 min','1 × 8 min']),
+  E('Stepper ou escalier','fix','Rythme soutenu, sans se tenir',['8 min','10 min','10 min','6 min']),
   E('Équilibre unipodal sur coussin','prev','Yeux fermés pour corser : prévention entorse',['3 × 30 s / jambe','3 × 40 s / jambe','3 × 40 s / jambe','2 × 30 s / jambe']),
-  E('Mollets excentriques sur marche','prev','Tendon d’Achille : 3 s de descente'),
-  E('Relevés de pointes (tibial)','prev','Dos contre le mur, talons au sol'),
-  E('Rotations externes à l’élastique','prev','Épaule de frappe'),
-  E('Planche + toucher d’épaule','core','Bassin immobile')]},
+  E('Mollets excentriques à la machine','prev','Monter à deux jambes, descendre sur une en 3 s'),
+  E('Extensions lombaires au banc','prev','Remonter jusqu’à l’alignement, pas plus'),
+  E('Rotations externes à la poulie','prev','Épaule de frappe'),
+  E('Crunch à la poulie haute','core','Enrouler le buste, hanches fixes')]},
  full:{t:'Full body athlète',s:'Force, puissance et prévention en une séance',h:2,ex:[WARM,
-  E('Squat barre (ou goblet)','force','Descente contrôlée, remonter vite'),
-  E('Fente bulgare','force','Genou dans l’axe du pied'),
-  E('Tractions (ou tirage vertical)','haut','Omoplates basses'),
+  E('Presse à cuisses','force','Descendre à 90°, pousser fort'),
+  E('Leg curl assis','force','3 s de descente'),
+  E('Tirage vertical à la poulie haute','haut','Omoplates basses'),
+  E('Chest press à la machine','haut','Contrôler le retour'),
   E('Box jump','plio','Atterrir silencieux'),
-  E('Rotations externes à l’élastique','prev','Coude collé au corps'),
-  E('Copenhagen plank','core','Adducteurs'),
-  E('Mollets unilatéral debout','prev','3 s de descente')]},
+  E('Rotations externes à la poulie','prev','Coude collé au corps'),
+  E('Machine adducteurs','prev','Contrôler l’ouverture'),
+  E('Bûcheron à la poulie','core','Rotation des hanches d’abord')]},
  mob:{t:'Mobilité & récup active',s:'Séance légère, aucune fatigue',h:0,ex:[
-  E('Vélo très facile','fix','Respiration nasale',['15 min','15 min','15 min','15 min']),
+  E('Vélo ou elliptique très facile','fix','Respiration nasale',['15 min','15 min','15 min','15 min']),
   E('Mobilité hanches 90/90','prev','Lent, 5 respirations par position',['2 × 6 / côté','2 × 6 / côté','2 × 6 / côté','2 × 6 / côté']),
   E('Ouverture thoracique au sol','prev','Suivre la main des yeux',['2 × 8 / côté','2 × 8 / côté','2 × 8 / côté','2 × 8 / côté']),
   E('Rouleau mollets, quadriceps, fessiers','fix','1 min par zone',['8 min','8 min','8 min','8 min'])]}
@@ -348,7 +352,7 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.5';
+const VER='2026-12-14.6';
 async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
