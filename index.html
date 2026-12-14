@@ -200,11 +200,37 @@ let tab='jour',sel=iso(new Date()),db=null,ref=null,ready=false,pend=false,tm=0;
 
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  clearTimeout(tm);tm=setTimeout(push,700)}
-async function push(){if(!ready||!ref){pend=true;return}pend=false;try{await ref.set({updated:S.updated,json:JSON.stringify(S)})}catch(e){}}
+async function push(){gpush();if(!ready||!ref){pend=true;return}pend=false;try{await ref.set({updated:S.updated,json:JSON.stringify(S)})}catch(e){}}
 (async()=>{try{if(!window.claude||!window.claude.use)return;const u=await window.claude.use('user');db=await window.claude.use('db');if(!u||!db)return;
  const id=await u.id();ref=db.doc('data/users/'+id+'/main');const sn=await ref.get();
  if(sn.exists){const r=sn.data();if(r&&r.json&&(r.updated||0)>(S.updated||0)){S=Object.assign(def(),JSON.parse(r.json));try{localStorage.setItem(KEY,r.json)}catch(e){}render()}}
  ready=true;if(pend||S.updated)push()}catch(e){}})();
+
+// --- sauvegarde GitHub Gist ---
+const CK='roadtoN1.cloud',FN='roadtoN1.json';
+let CL={};try{CL=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+let gReady=false,gSt='';
+function saveCL(){try{localStorage.setItem(CK,JSON.stringify(CL))}catch(e){}}
+const ghf=(p,o={})=>fetch('https://api.github.com'+p,Object.assign({cache:'no-store'},o,{headers:{Authorization:'Bearer '+CL.tok,Accept:'application/vnd.github+json','Content-Type':'application/json'}})).then(async r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+async function gfind(){if(CL.id)return CL.id;for(let pg=1;pg<6;pg++){const l=await ghf('/gists?per_page=100&page='+pg);const g=l.find(x=>x.files&&x.files[FN]);if(g){CL.id=g.id;saveCL();return g.id}if(l.length<100)break}return null}
+async function gpull(){const id=await gfind();if(!id)return null;const g=await ghf('/gists/'+id);const f=g.files&&g.files[FN];if(!f)return null;let c=f.content;if(f.truncated)c=await(await fetch(f.raw_url)).text();return JSON.parse(c)}
+let gBusy=false,gAgain=false;
+async function gpush(){if(!CL.tok||!gReady)return;if(gBusy){gAgain=true;return}gBusy=true;
+ const files={[FN]:{content:JSON.stringify(S)}};
+ try{if(CL.id)await ghf('/gists/'+CL.id,{method:'PATCH',body:JSON.stringify({files})});
+  else{const g=await ghf('/gists',{method:'POST',body:JSON.stringify({public:false,description:'Road to N1 — sauvegarde',files})});CL.id=g.id}
+  CL.last=Date.now();saveCL();stat('ok')}
+ catch(e){if(e.message==='404'){CL.id=null;saveCL()}stat(e.message==='401'?'bad':'err')}
+ gBusy=false;if(gAgain){gAgain=false;gpush()}}
+async function gsync(){if(!CL.tok)return;stat('sync');
+ try{const r=await gpull();gReady=true;
+  if(r&&(r.updated||0)>(S.updated||0)){S=Object.assign(def(),r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();toast('Données récupérées de la sauvegarde');CL.last=Date.now();saveCL();stat('ok')}
+  else if(!r||(S.updated||0)>(r.updated||0))await gpush();else stat('ok')}
+ catch(e){stat(e.message==='401'?'bad':'err')}}
+function stTxt(){return gSt==='sync'?'Synchronisation…':gSt==='bad'?'Jeton refusé par GitHub : déconnectez puis reconnectez avec un nouveau jeton.':gSt==='err'?'Hors ligne : la sauvegarde reprendra au retour du réseau.':CL.last?'Sauvegardé le '+new Date(CL.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Connecté'}
+function stat(x){gSt=x;const el=document.getElementById('gStat');if(el)el.textContent=stTxt()}
+addEventListener('online',gsync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gsync()});
 
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1600)}
 
@@ -291,6 +317,13 @@ V.reglages=()=>{
  return `<div class="card"><h2>Profil</h2><label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom"></div>
  ${sec('bad','Séances de badminton',1)}${sec('gym','Jours de salle',0)}
  <div class="card"><h2>Tournoi</h2><div class="muted">La semaine avant le tournoi, le programme passe en affûtage.</div><label for="fTour">Prochain tournoi</label><input id="fTour" type="date" value="${esc(S.tournoi)}"></div>
+ <div class="card"><h2>Sauvegarde en ligne</h2>
+ ${CL.tok?`<div class="muted" id="gStat">${esc(stTxt())}</div><button class="btn" id="gNow">Sauvegarder maintenant</button><button class="btn alt" id="gOff">Déconnecter cet appareil</button>`:
+ `<div class="muted">Sauvegarde automatique dans un Gist privé de votre compte GitHub, retrouvée sur tous vos appareils.</div>
+ <label for="fTok">Jeton GitHub (droit « gist »)</label><input id="fTok" type="password" autocomplete="off" placeholder="ghp_…"><button class="btn" id="gOn">Connecter</button>
+ <div class="note">Pour créer le jeton : github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token. Cochez seulement « gist », expiration « No expiration ». Le même jeton sert sur chaque appareil.</div>`}
+ <h3>Copie manuelle</h3><button class="btn alt" id="bExp">Télécharger une copie</button>
+ <label class="btn alt" for="fImp" style="display:grid;place-items:center;font-size:16px;margin:14px 0 0">Importer une copie</label><input id="fImp" type="file" accept=".json,application/json" hidden></div>
  <div class="card"><h2>Cycle</h2><div class="muted">Début du cycle : semaine du ${parse(S.start).toLocaleDateString('fr-FR')}</div>
  <button class="btn alt" id="bCycle">Redémarrer le cycle cette semaine</button><button class="btn warn" id="bReset">Tout effacer</button></div>`};
 
@@ -317,13 +350,18 @@ document.getElementById('view').addEventListener('click',e=>{const b=e.target.cl
  else if(D.tg){const k=D.tg,i=D.d;if(S[k][i]!=null)delete S[k][i];else S[k][i]=k==='bad'?'20:00':'18:30';save();render()}
  else if(D.del){S.hist=S.hist.filter(x=>x.d!==D.del);save();render()}
  else if(b.id==='bLog'){const k=iso(new Date());S.hist=S.hist.filter(x=>x.d!==k).concat({d:k,r:S.rang,p:S.points});save();render();toast('Classement enregistré')}
+ else if(b.id==='gOn'){const t=document.getElementById('fTok').value.trim();if(!t)return;CL={tok:t};saveCL();render();gsync()}
+ else if(b.id==='gNow'){gReady?gpush():gsync()}
+ else if(b.id==='gOff'){CL={};saveCL();gReady=false;render();toast('Appareil déconnecté')}
+ else if(b.id==='bExp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='road-to-n1-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()}
  else if(b.id==='bCycle'){S.start=iso(monday(new Date()));save();render();toast('Cycle redémarré')}
  else if(b.id==='bReset'){if(b.dataset.sure){S=def();save();render();toast('Données effacées')}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}});
 document.getElementById('view').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='fImp'){const f=t.files[0];if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!o.gym)throw 0;S=Object.assign(def(),o);save();render();toast('Copie importée')}).catch(()=>toast('Fichier non reconnu'));return}
  if(t.id==='fRang')S.rang=t.value;else if(t.id==='fPts')S.points=+t.value||0;else if(t.id==='fCible')S.cible=+t.value||0;
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();head()});
-render();
+render();gsync();
 }
 </script>
 </body>
