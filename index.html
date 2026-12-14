@@ -32,10 +32,10 @@ header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) +
 .top small{display:block;opacity:.8;font-size:14px}
 .pts{text-align:right;font-family:"Barlow Condensed";font-size:30px;font-weight:700;line-height:1}
 .pts span{display:block;font:500 13px Inter;opacity:.8}
-.ladder{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:16px}
-.ladder div{height:34px;border-radius:6px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.3px}
+.ladders{display:grid;gap:5px;margin-top:16px}.ladder{display:grid;grid-template-columns:50px repeat(12,minmax(0,1fr));gap:3px;align-items:center}.ladder span{font-size:12px;font-weight:600;opacity:.9}
+.ladder div{height:26px;border-radius:6px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.3px}
 .ladder .past{background:rgba(255,255,255,.38)}
-.ladder .cur{background:#fff;color:var(--blue);transform:scale(1.12)}
+.ladder .cur{background:#fff;color:var(--blue);transform:scale(1.1)}
 .ladder .goal{background:var(--acc);color:#fff}
 .bar{height:8px;background:rgba(255,255,255,.2);border-radius:9px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
@@ -77,6 +77,7 @@ main{padding:16px 16px calc(env(safe-area-inset-bottom) + 96px)}
 .phases .on{background:var(--acc);color:#fff}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
 input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .chip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
@@ -110,8 +111,8 @@ nav button.on{color:var(--blue)}
 <body>
 <header><div class="wrap">
   <div class="top"><div><h1>Road to N1</h1><small id="hName">Préparation physique badminton</small></div>
-  <div class="pts" id="hPts">—<span>classement</span></div></div>
-  <div class="ladder" id="ladder"></div>
+  <div class="pts" id="hPts">—<span>meilleur classement</span></div></div>
+  <div class="ladders" id="ladder"></div>
   <div class="lbl"><span id="hFrom">—</span><span id="hTo">Objectif N1</span></div>
 </div></header>
 <main><div class="wrap" id="view"></div></main>
@@ -260,11 +261,15 @@ function dayItems(date){
 function prog(date,it){const k=date+'|'+it.id,on=S.done[k]||[];return{k,on,n:it.ex.length,c:on.length}}
 
 // --- header ---
-function head(){
- const r=RANKS.indexOf(S.rang);document.getElementById('ladder').innerHTML=RANKS.slice(1).map((x,i)=>`<div class="${i+1===r?'cur':i+1<r?'past':''}${x==='N1'&&r!==12?' goal':''}">${x}</div>`).join('');
- document.getElementById('hPts').innerHTML=esc(S.rang)+'<span>classement</span>';
- const left=12-r;document.getElementById('hFrom').textContent=r>=12?'':'Actuellement '+S.rang;
- document.getElementById('hTo').textContent=r>=12?'Objectif N1 atteint':left+' échelon'+(left>1?'s':'')+' avant N1';
+const DISC=[['s','Simple'],['d','Double'],['m','Mixte']];
+function norm(){if(!S.rangs||typeof S.rangs!=='object'){const r=RANKS.includes(S.rang)?S.rang:'P10';S.rangs={s:r,d:r,m:r}}}
+function head(){norm();
+ document.getElementById('ladder').innerHTML=DISC.map(([k,n])=>{const r=RANKS.indexOf(S.rangs[k]);
+  return `<div class="ladder"><span>${n}</span>${RANKS.slice(1).map((x,i)=>`<div class="${i+1===r?'cur':i+1<r?'past':''}${x==='N1'&&r!==12?' goal':''}">${x}</div>`).join('')}</div>`}).join('');
+ const best=DISC.reduce((a,[k,n])=>RANKS.indexOf(S.rangs[k])>a.i?{i:RANKS.indexOf(S.rangs[k]),k,n}:a,{i:-1});
+ document.getElementById('hPts').innerHTML=esc(RANKS[best.i])+'<span>meilleur classement</span>';
+ const left=12-best.i;document.getElementById('hFrom').textContent=DISC.map(([k,n])=>n[0]+' '+S.rangs[k]).join(' · ');
+ document.getElementById('hTo').textContent=best.i>=12?'Objectif N1 atteint':left+' échelon'+(left>1?'s':'')+' avant N1';
  document.getElementById('hName').textContent=S.nom?S.nom+' · préparation physique':'Préparation physique badminton'}
 
 // --- views ---
@@ -307,8 +312,8 @@ V.reglages=()=>{
  const lst=k=>Object.keys(S[k]).sort().map(i=>DAYS[i].slice(0,3)+' '+esc(S[k][i])).join(' · ')||'Aucun jour';
  const sec=k=>`<div class="chips">${DAYS.map((n,i)=>`<button class="chip ${S[k][i]!=null?'on':''} ${k==='bad'?'b':''}" data-tg="${k}" data-d="${i}" aria-pressed="${S[k][i]!=null}">${n.slice(0,2)}</button>`).join('')}</div>
  <div class="times">${Object.keys(S[k]).sort().map(i=>`<div><span>${DAYS[i]}</span><input type="time" data-tm="${k}" data-d="${i}" value="${esc(S[k][i])}" aria-label="Heure ${DAYS[i]}"></div>`).join('')}</div>`;
- return acc('profil','Profil',(S.nom?esc(S.nom)+' · ':'')+esc(S.rang),`<label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom">
- <label for="fRang">Classement actuel</label><select id="fRang">${RANKS.map(r=>`<option ${r===S.rang?'selected':''}>${r}</option>`).join('')}</select>`)
+ return acc('profil','Profil',(S.nom?esc(S.nom)+' · ':'')+DISC.map(([k,n])=>n+' '+esc(S.rangs[k])).join(' · '),`<label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom">
+ <div class="row3">${DISC.map(([k,n])=>`<div><label for="fR${k}">${n}</label><select id="fR${k}" data-rg="${k}">${RANKS.map(r=>`<option ${r===S.rangs[k]?'selected':''}>${r}</option>`).join('')}</select></div>`).join('')}</div>`)
  +acc('bad','Séances de badminton',lst('bad'),sec('bad'))
  +acc('gym','Jours de salle',lst('gym'),sec('gym'))
  +acc('tournoi','Tournoi',S.tournoi?parse(S.tournoi).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'Aucun tournoi prévu',`<div class="muted">La semaine avant le tournoi, le programme passe en affûtage.</div><label for="fTour">Prochain tournoi</label><input id="fTour" type="date" value="${esc(S.tournoi)}">`)
@@ -339,12 +344,12 @@ document.getElementById('view').addEventListener('click',e=>{const b=e.target.cl
  else if(b.id==='bReset'){if(b.dataset.sure){S=def();save();render();toast('Données effacées')}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}});
 document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  if(t.id==='fImp'){const f=t.files[0];if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!o.gym)throw 0;S=Object.assign(def(),o);save();render();toast('Copie importée')}).catch(()=>toast('Fichier non reconnu'));return}
- if(t.id==='fRang')S.rang=t.value;
+ if(t.dataset.rg){norm();S.rangs[t.dataset.rg]=t.value}
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.3';
+const VER='2026-12-14.4';
 async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
