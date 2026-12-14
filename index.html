@@ -200,7 +200,7 @@ const LOAD={'Presse à cuisses':[1.5,'lo'],'Hack squat (ou squat à la Smith mac
  'Mollets sautés à la presse':[.8,'lo'],'Mollets excentriques à la machine':[.5,'lo'],'Crunch à la poulie haute':[.35,'up']};
 const PF={force:[1,1.15,1.2,.7],haut:[1,1.15,1.2,.7],plio:[1,1.1,1.1,.8],prev:[1,1.05,1.05,.8],core:[1,1.05,1.05,.8]};
 function ageF(){const a=+S.age;return !a?1:a<16?.6:a<18?.8:a<=35?1:a<=45?.9:a<=55?.8:.7}
-function load(e,p){const L=LOAD[e.n],w=+S.poids;if(!L||!w)return 0;
+function load(e,p){const L=e.base?(e.k?[e.k,e.z]:null):LOAD[e.n],w=+S.poids;if(!L||!w)return 0;
  const sx=S.sexe==='F'?(L[1]==='lo'?.75:.6):1;let ph=(PF[e.c]||PF.prev)[p];if(+S.age&&+S.age<16)ph=Math.min(ph,1);
  return Math.max(2.5,Math.round(w*L[0]*sx*ageF()*ph/2.5)*2.5)}
 function imc(){const t=+S.taille/100,w=+S.poids;return t&&w?w/(t*t):0}
@@ -289,13 +289,50 @@ function plan(){
   if(c<bc){bc=c;best=p}}
  const m={};days.forEach((d,i)=>m[d]=best[i]);return m}
 function phaseOf(date){
- if(S.tournoi){const t=(parse(S.tournoi)-parse(date))/864e5;if(t>=0&&t<=6)return{i:3,taper:true}}
- const w=Math.floor((monday(parse(date))-parse(S.start))/(7*864e5));return{i:((w%4)+4)%4,w}}
+ const w=Math.floor((monday(parse(date))-parse(S.start))/(7*864e5)),c=Math.floor(w/4);
+ if(S.tournoi){const t=(parse(S.tournoi)-parse(date))/864e5;if(t>=0&&t<=6)return{i:3,taper:true,w,c}}
+ return{i:((w%4)+4)%4,w,c}}
+// rotation des exercices : chaque cycle de 4 semaines prend la variante suivante
+const VAR={
+ 'Presse à cuisses':[['Presse à cuisses unilatérale','Une jambe après l’autre : corrige les déséquilibres',.75,'lo'],['Presse à cuisses pieds hauts','Pieds en haut du plateau : plus de fessiers et d’ischios',1.4,'lo']],
+ 'Hack squat (ou squat à la Smith machine)':[['Belt squat (ou squat à la Smith machine pieds avancés)','Buste droit, remonter vite',.6,'lo'],['Squat goblet lourd','Haltère contre la poitrine, descendre entre les genoux',.35,'lo']],
+ 'Fente bulgare à la Smith machine':[['Fentes marchées avec haltères','Grand pas, genou arrière frôle le sol (charge totale)',.3,'lo'],['Step-up sur banc avec haltères','Pousser avec la jambe du haut uniquement (charge totale)',.3,'lo']],
+ 'Leg curl assis':[['Leg curl allongé','Bassin plaqué, 3 s de descente',.3,'lo'],['Soulevé de terre roumain aux haltères','Dos plat, hanches en arrière (charge totale)',.5,'lo']],
+ 'Leg extension unilatéral':[['Leg extension excentrique','Monter à deux jambes, descendre sur une en 4 s',.3,'lo'],['Spanish squat à l’élastique','Élastique derrière les genoux, buste droit',0,'lo']],
+ 'Machine adducteurs':[['Copenhagen plank','Adducteurs : prévention des fentes larges',0,'lo'],['Adduction à la poulie basse','Debout, jambe tendue, contrôler le retour',.08,'lo']],
+ 'Machine abducteurs':[['Abduction à la poulie basse','Debout, buste droit, pas d’élan',.08,'lo'],['Marche latérale à l’élastique','Genoux fléchis, pieds parallèles',0,'lo']],
+ 'Mollets à la machine (ou presse)':[['Mollets assis à la machine','Soléaire : tendon d’Achille solide',.6,'lo'],['Mollets à la Smith machine sur cale','Amplitude complète, pause en bas',.8,'lo']],
+ 'Tirage vertical à la poulie haute':[['Tirage vertical prise serrée','Coudes près du corps',.65,'up'],['Tractions assistées à la machine','Contrepoids juste suffisant, descente lente',0,'up']],
+ 'Chest press à la machine':[['Développé incliné à la machine','Omoplates serrées',.5,'up'],['Pompes lestées (ou sur machine)','Corps gainé, poitrine au sol',0,'up']],
+ 'Rowing assis à la poulie basse':[['Rowing à la machine appui poitrine','Tirer les coudes loin derrière',.6,'up'],['Rowing unilatéral à la poulie','Rotation du buste en fin de mouvement',.3,'up']],
+ 'Développé épaules à la machine':[['Landmine press','Barre en appui au sol, poussée en diagonale comme un dégagement',.25,'up'],['Développé épaules à la poulie unilatéral','Bras de frappe en premier',.12,'up']],
+ 'Rotations externes à la poulie':[['Rotations externes à 90° à la poulie','Coude à hauteur d’épaule, position de frappe',.04,'up'],['Rotations externes allongé avec haltère','Sur le côté, coude contre le flanc',.03,'up']],
+ 'Face pull à la poulie haute':[['Y-raises à la poulie basse','Bras en Y, pouces vers le haut',.06,'up'],['Face pull à l’élastique','Pouces vers l’arrière, pause 1 s',0,'up']],
+ 'Oiseau au pec deck inversé':[['Oiseau à la poulie croisé','Bras presque tendus, ouvrir large',.06,'up'],['Oiseau buste penché aux haltères','Dos plat, coudes légèrement fléchis',.08,'up']],
+ 'Bûcheron à la poulie (haut → bas)':[['Bûcheron à la poulie (bas → haut)','Pousser depuis les jambes, comme un dégagement',.15,'up'],['Lancer médecine-ball en rotation','Contre un mur, hanches d’abord',0,'up']],
+ 'Bûcheron à la poulie':[['Bûcheron à la poulie (bas → haut)','Pousser depuis les jambes',.15,'up'],['Lancer médecine-ball en rotation','Contre un mur, hanches d’abord',0,'up']],
+ 'Pallof press à la poulie':[['Pallof press avec rotation','Tourner lentement, revenir sans à-coup',.12,'up'],['Planche latérale à la poulie','Tenir la poignée bras tendu',.06,'up']],
+ 'Pogos (sauts chevilles)':[['Sauts pieds joints avant-arrière','Contact au sol très court'],['Corde à sauter rapide','Rester sur l’avant du pied']],
+ 'Presse à cuisses explosive':[['Kettlebell swing','Hanches explosives, bras relâchés',.3,'lo'],['Trap bar jump (ou squat sauté haltères)','Charge légère, sauter le plus haut possible',.25,'lo']],
+ 'Squat sauté à la Smith machine':[['Squat sauté avec haltères','Haltères légers, réception souple',.15,'lo'],['Fentes sautées alternées','Simulation de la fente au filet',0,'lo']],
+ 'Box jump':[['Saut en longueur sans élan','Bras qui lancent, réception stable'],['Sauts de haies basses enchaînés','Rebonds courts, genoux hauts']],
+ 'Sauts latéraux skater':[['Sauts latéraux par-dessus un banc','Pieds joints, rebond rapide'],['Skater avec pause et sprint 3 m','Réception, puis départ explosif']],
+ 'Mollets sautés à la presse':[['Sauts chevilles à la Smith machine','Barre légère, genoux presque tendus',.3,'lo'],['Pogos sur une jambe','Contact court, pied bien gainé',0,'lo']],
+ 'Sprints sur vélo d’assaut ou rameur':[['Sprints sur tapis incliné','Arrêt des mains sur les barres entre les sprints'],['Sprints au SkiErg (ou rameur)','Tirer avec tout le corps']],
+ 'Relevés de jambes à la chaise romaine':[['Roue abdominale','Dos plat, ne pas creuser'],['Relevés de genoux suspendu','Enrouler le bassin']],
+ 'Intermittent 15/15 au vélo, rameur ou tapis':[['Intermittent 30/30 au rameur','30 s fort / 30 s facile'],['Intermittent 10/20 au vélo d’assaut','10 s à fond / 20 s très facile']],
+ 'Stepper ou escalier':[['Elliptique résistance élevée','Rythme soutenu, bras actifs'],['Tapis incliné en marche rapide','Pente 10 %, sans se tenir']],
+ 'Équilibre unipodal sur coussin':[['Équilibre unipodal + lancer de balle','Rattraper sans poser l’autre pied'],['Équilibre unipodal sur Bosu','Genou légèrement fléchi']],
+ 'Mollets excentriques à la machine':[['Mollets excentriques sur marche','3 s de descente, poids du corps',0,'lo'],['Mollets excentriques à la Smith machine','Monter à deux, descendre sur une',.4,'lo']],
+ 'Extensions lombaires au banc':[['Hip thrust à la machine','Serrer les fessiers 1 s en haut',.8,'lo'],['Pont fessier unilatéral','Bassin bien horizontal',0,'lo']],
+ 'Crunch à la poulie haute':[['Relevés de genoux suspendu','Enrouler le bassin'],['Dead bug lesté','Bas du dos collé au sol']]
+};
+function vary(e,c){const v=VAR[e.n];if(!v)return e;const L=v.length+1,i=((c%L)+L)%L;if(!i)return e;const[n,cue,k,z]=v[i-1];return Object.assign({},e,{n,cue,base:e.n,k:k||0,z})}
 function rx(e,p){return e.r?e.r[Math.min(p,e.r.length-1)]:RX[e.c][p]}
 function dayItems(date){
  const d=dow(parse(date)),P=plan(),out=[];
  if(S.bad[d]!=null)out.push({id:'bad',t:'Badminton',s:'Activation avant séance',time:S.bad[d],ex:BADPRE,bad:true});
- if(P[d]){const ex=fit(P[d],phaseOf(date).i);out.push({id:P[d],t:SESS[P[d]].t,s:SESS[P[d]].s,time:S.gym[d],ex,gym:true,min:sessMin(ex,phaseOf(date).i)})}
+ if(P[d]){const ph=phaseOf(date),ex=fit(P[d],ph.i).map(e=>vary(e,ph.c));out.push({id:P[d],t:SESS[P[d]].t,s:SESS[P[d]].s,time:S.gym[d],ex,gym:true,min:sessMin(ex,phaseOf(date).i)})}
  out.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  if(!out.length)out.push({id:'rest',t:'Repos',s:'Récupération',ex:REST});
  return out}
@@ -326,7 +363,7 @@ V.jour=()=>{
  const pc=tot?dn/tot:0,C=2*Math.PI*26;
  let lbl=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});lbl=lbl[0].toUpperCase()+lbl.slice(1);
  return `<div class="daynav"><button class="ib" data-nav="-1" aria-label="Jour précédent">‹</button><b>${sel===iso(new Date())?'Aujourd’hui':esc(lbl)}</b><button class="ib" data-nav="1" aria-label="Jour suivant">›</button></div>
- <div class="card hero"><span class="tag phase">${ph.taper?'Affûtage tournoi':'Semaine '+(ph.i+1)+'/4 · '+PH[ph.i].n}</span>
+ <div class="card hero"><span class="tag phase">${ph.taper?'Affûtage tournoi':(ph.c>=0?'Cycle '+(ph.c+1)+' · ':'')+'Semaine '+(ph.i+1)+'/4 · '+PH[ph.i].n}</span>
  <div class="ring"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="7"/>
  <circle cx="32" cy="32" r="26" fill="none" stroke="#ff5a36" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}" transform="rotate(-90 32 32)"/></svg>
  <div><h2 style="font-size:30px">${tot?Math.round(pc*100)+' % fait':'Journée récup'}</h2><div class="muted">${esc(lbl)} · ${ph.taper?'Volume réduit, on garde la vitesse':esc(PH[ph.i].d)}</div></div></div></div>${blocks}`};
@@ -338,7 +375,7 @@ V.semaine=()=>{
    return `<span class="ev"><i class="dot ${it.id==='rest'?'rest':g.c===g.n?'done':it.bad?'bad':''}"></i>${esc(it.time?it.time+' · ':'')}${esc(it.t)}</span>`}).join('');
   return `<button class="wd ${k===iso(new Date())?'today':''}" data-day="${k}"><b>${n.slice(0,3)}<small>${d.getDate()}/${d.getMonth()+1}</small></b><div>${ev}</div></button>`}).join('');
  return `<div class="daynav"><button class="ib" data-wk="-7" aria-label="Semaine précédente">‹</button><b>Semaine du ${m.getDate()}/${m.getMonth()+1}</b><button class="ib" data-wk="7" aria-label="Semaine suivante">›</button></div>
- <div class="card"><h2>${ph.taper?'Affûtage':'Cycle · '+PH[ph.i].n}</h2><div class="muted">Cycle de 4 semaines qui se répète, adapté à tes jours de bad : pas de jambes lourdes la veille d’un entraînement.</div>
+ <div class="card"><h2>${ph.taper?'Affûtage':(ph.c>=0?'Cycle '+(ph.c+1):'Cycle')+' · '+PH[ph.i].n}</h2><div class="muted">Cycle de 4 semaines adapté à tes jours de bad : pas de jambes lourdes la veille d’un entraînement. Les exercices changent à chaque nouveau cycle.</div>
  <div class="phases">${PH.map((p,i)=>`<div class="${i===ph.i?'on':''}"><b>${p.n}</b>${p.d}</div>`).join('')}</div>
  <div class="stat"><div><b>${dn}/${pl}</b><span>séances salle faites</span></div><div><b>${Object.keys(S.bad).length}</b><span>séances bad</span></div><div><b>${streak()}</b><span>jours d’affilée</span></div></div></div>
  <div class="wk">${rows}</div>`};
@@ -395,7 +432,7 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.8';
+const VER='2026-12-14.9';
 async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
