@@ -62,6 +62,7 @@ main{padding:16px 16px calc(env(safe-area-inset-bottom) + 96px)}
 .ex.on .nm{text-decoration:line-through;color:var(--mute)}
 .nm{font-weight:600}
 .rx{font-family:"Barlow Condensed";font-size:18px;font-weight:700;color:light-dark(var(--blue),#8fa6ff)}
+.kg{display:inline-block;margin:3px 0 2px;background:var(--acc);color:#fff;border-radius:8px;padding:1px 9px;font:700 16px "Barlow Condensed",sans-serif}
 .cue{font-size:14px;color:var(--mute)}
 .wk{display:grid;gap:8px}
 .wd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
@@ -187,6 +188,25 @@ const SESS={
   E('Ouverture thoracique au sol','prev','Suivre la main des yeux',['2 × 8 / côté','2 × 8 / côté','2 × 8 / côté','2 × 8 / côté']),
   E('Rouleau mollets, quadriceps, fessiers','fix','1 min par zone',['8 min','8 min','8 min','8 min'])]}
 };
+// charge de départ pour 10 répétitions, en fraction du poids de corps (homme adulte) ; lo = bas du corps, up = haut
+const LOAD={'Presse à cuisses':[1.5,'lo'],'Hack squat (ou squat à la Smith machine)':[.6,'lo'],'Fente bulgare à la Smith machine':[.3,'lo'],
+ 'Leg curl assis':[.35,'lo'],'Leg extension unilatéral':[.2,'lo'],'Machine adducteurs':[.5,'lo'],'Machine abducteurs':[.5,'lo'],
+ 'Mollets à la machine (ou presse)':[1,'lo'],'Tirage vertical à la poulie haute':[.65,'up'],'Chest press à la machine':[.6,'up'],
+ 'Rowing assis à la poulie basse':[.6,'up'],'Développé épaules à la machine':[.35,'up'],'Rotations externes à la poulie':[.05,'up'],
+ 'Face pull à la poulie haute':[.2,'up'],'Oiseau au pec deck inversé':[.25,'up'],'Bûcheron à la poulie (haut → bas)':[.15,'up'],'Bûcheron à la poulie':[.15,'up'],
+ 'Pallof press à la poulie':[.12,'up'],'Presse à cuisses explosive':[.65,'lo'],'Squat sauté à la Smith machine':[.25,'lo'],
+ 'Mollets sautés à la presse':[.8,'lo'],'Mollets excentriques à la machine':[.5,'lo'],'Crunch à la poulie haute':[.35,'up']};
+const PF={force:[1,1.15,1.2,.7],haut:[1,1.15,1.2,.7],plio:[1,1.1,1.1,.8],prev:[1,1.05,1.05,.8],core:[1,1.05,1.05,.8]};
+function ageF(){const a=+S.age;return !a?1:a<16?.6:a<18?.8:a<=35?1:a<=45?.9:a<=55?.8:.7}
+function load(e,p){const L=LOAD[e.n],w=+S.poids;if(!L||!w)return 0;
+ const sx=S.sexe==='F'?(L[1]==='lo'?.75:.6):1;let ph=(PF[e.c]||PF.prev)[p];if(+S.age&&+S.age<16)ph=Math.min(ph,1);
+ return Math.max(2.5,Math.round(w*L[0]*sx*ageF()*ph/2.5)*2.5)}
+function imc(){const t=+S.taille/100,w=+S.poids;return t&&w?w/(t*t):0}
+function advice(){const a=+S.age,b=imc(),o=[];
+ if(a&&a<16)o.push('Moins de 16 ans : pas de charges lourdes, on reste sur la technique et la vitesse.');
+ if(a>=40||b>=27)o.push('Pliométrie : faites une série de moins que prévu et amortissez bien les réceptions.');
+ if(a>=40)o.push('Échauffement à allonger de 5 minutes.');
+ return o}
 const BADPRE=[E('Corde à sauter','fix','Rester sur l’avant du pied',['2 min']),E('Montées de genoux + talons-fesses','fix','',['2 × 20 s']),
  E('Fentes multidirectionnelles','fix','Avant, côté, arrière',['8 / jambe']),E('Rotations épaules à l’élastique','fix','',['15 + 15']),
  E('Pas chassés + split-step','fix','Réagir au rebond',['4 × 10 s']),E('Sprints courts','fix','Départ explosif',['3 × 5 m'])];
@@ -282,8 +302,9 @@ V.jour=()=>{
  const blocks=items.map(it=>{const g=prog(sel,it);if(it.id!=='rest'){tot+=g.n;dn+=g.c}
   return `<div class="card"><span class="tag ${it.bad?'bad':''}">${it.bad?'Badminton':it.gym?'Salle':'Repos'}${it.time?' · '+esc(it.time):''}</span>
   <h2 style="margin-top:8px">${esc(it.t)}</h2><div class="muted">${esc(it.s)} · ${g.c}/${g.n}</div>
+  ${it.gym?(S.poids?`<div class="note">Charges de départ estimées d’après votre profil : ajustez pour finir chaque série avec 2 répétitions en réserve.${advice().map(x=>'<br>'+esc(x)).join('')}</div>`:`<div class="note">Renseignez sexe, âge, taille et poids dans Profil pour obtenir vos charges.</div>`):''}
   ${it.ex.map((e,i)=>{const on=g.on.includes(i);return `<div class="ex ${on?'on':''}"><button class="ck ${on?'on':''}" data-k="${esc(g.k)}" data-i="${i}" aria-label="Fait : ${esc(e.n)}">${on?'✓':''}</button>
-   <div><div class="nm">${esc(e.n)}</div><div class="rx">${esc(rx(e,it.gym?ph.i:0))}</div>${e.cue?`<div class="cue">${esc(e.cue)}</div>`:''}</div></div>`}).join('')}
+   <div><div class="nm">${esc(e.n)}</div><div class="rx">${esc(rx(e,it.gym?ph.i:0))}</div>${it.gym&&load(e,ph.i)?`<span class="kg">≈ ${load(e,ph.i)} kg</span>`:''}${e.cue?`<div class="cue">${esc(e.cue)}</div>`:''}</div></div>`}).join('')}
   ${it.bad?'<div class="note">Après la séance : 5 min d’étirements doux et hydratation.</div>':''}</div>`}).join('');
  const pc=tot?dn/tot:0,C=2*Math.PI*26;
  let lbl=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});lbl=lbl[0].toUpperCase()+lbl.slice(1);
@@ -315,8 +336,12 @@ V.reglages=()=>{
  const lst=k=>Object.keys(S[k]).sort().map(i=>DAYS[i].slice(0,3)+' '+esc(S[k][i])).join(' · ')||'Aucun jour';
  const sec=k=>`<div class="chips">${DAYS.map((n,i)=>`<button class="chip ${S[k][i]!=null?'on':''} ${k==='bad'?'b':''}" data-tg="${k}" data-d="${i}" aria-pressed="${S[k][i]!=null}">${n.slice(0,2)}</button>`).join('')}</div>
  <div class="times">${Object.keys(S[k]).sort().map(i=>`<div><span>${DAYS[i]}</span><input type="time" data-tm="${k}" data-d="${i}" value="${esc(S[k][i])}" aria-label="Heure ${DAYS[i]}"></div>`).join('')}</div>`;
- return acc('profil','Profil',(S.nom?esc(S.nom)+' · ':'')+DISC.map(([k,n])=>n+' '+esc(S.rangs[k])).join(' · '),`<label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom">
- <div class="row3">${DISC.map(([k,n])=>`<div><label for="fR${k}">${n}</label><select id="fR${k}" data-rg="${k}">${RANKS.map(r=>`<option ${r===S.rangs[k]?'selected':''}>${r}</option>`).join('')}</select></div>`).join('')}</div>`)
+ return acc('profil','Profil',(S.nom?esc(S.nom)+' · ':'')+(S.poids?esc(S.age?S.age+' ans · ':'')+esc(S.poids)+' kg · ':'')+DISC.map(([k,n])=>n[0]+' '+esc(S.rangs[k])).join(' · '),`<label for="fNom">Prénom</label><input id="fNom" value="${esc(S.nom)}" placeholder="Ton prénom">
+ <div class="row"><div><label for="fSexe">Sexe</label><select id="fSexe"><option value="">—</option><option value="H" ${S.sexe==='H'?'selected':''}>Homme</option><option value="F" ${S.sexe==='F'?'selected':''}>Femme</option></select></div>
+ <div><label for="fAge">Âge</label><input id="fAge" type="number" inputmode="numeric" min="8" max="90" value="${esc(S.age||'')}" placeholder="ans"></div>
+ <div><label for="fTaille">Taille (cm)</label><input id="fTaille" type="number" inputmode="numeric" min="100" max="230" value="${esc(S.taille||'')}" placeholder="cm"></div>
+ <div><label for="fPoids">Poids (kg)</label><input id="fPoids" type="number" inputmode="decimal" step="0.1" min="25" max="200" value="${esc(S.poids||'')}" placeholder="kg"></div></div>
+ <label style="margin-top:16px">Classements</label><div class="row3">${DISC.map(([k,n])=>`<div><label for="fR${k}">${n}</label><select id="fR${k}" data-rg="${k}">${RANKS.map(r=>`<option ${r===S.rangs[k]?'selected':''}>${r}</option>`).join('')}</select></div>`).join('')}</div>`)
  +acc('bad','Séances de badminton',lst('bad'),sec('bad'))
  +acc('gym','Jours de salle',lst('gym'),sec('gym'))
  +acc('tournoi','Tournoi',S.tournoi?parse(S.tournoi).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'Aucun tournoi prévu',`<div class="muted">La semaine avant le tournoi, le programme passe en affûtage.</div><label for="fTour">Prochain tournoi</label><input id="fTour" type="date" value="${esc(S.tournoi)}">`)
@@ -348,11 +373,12 @@ document.getElementById('view').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  if(t.id==='fImp'){const f=t.files[0];if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!o.gym)throw 0;S=Object.assign(def(),o);save();render();toast('Copie importée')}).catch(()=>toast('Fichier non reconnu'));return}
  if(t.dataset.rg){norm();S.rangs[t.dataset.rg]=t.value}
+ else if(t.id==='fSexe')S.sexe=t.value;else if(t.id==='fAge')S.age=+t.value||'';else if(t.id==='fTaille')S.taille=+t.value||'';else if(t.id==='fPoids')S.poids=+t.value||'';
  else if(t.id==='fNom')S.nom=t.value.trim();else if(t.id==='fTour')S.tournoi=t.value;
  else if(t.dataset.tm){S[t.dataset.tm][t.dataset.d]=t.value}else return;save();render()});
 render();gsync();
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-14.6';
+const VER='2026-12-14.7';
 async function upd(){if(location.protocol!=='https:')return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
