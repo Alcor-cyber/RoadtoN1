@@ -235,7 +235,7 @@ function svg(key){const t=T[key]||T.squat;return`<svg class="fig" viewBox="0 0 2
 let raf=0;
 function animate(){
   cancelAnimationFrame(raf);
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=false; // animation voulue, même avec « réduire les animations »
   const tick=(now)=>{
     const els=document.querySelectorAll('svg.fig[data-fig]');if(!els.length){raf=0;return}
     els.forEach(el=>{const t=T[el.dataset.fig]||T.squat,u=reduce?.5:ease((now/1000/(t.per||2.4))%1);el.querySelector('.fl').innerHTML=frame(t,u)});
