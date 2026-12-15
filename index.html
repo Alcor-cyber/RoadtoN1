@@ -598,7 +598,7 @@ V.stats=()=>{
  const yv=v=>v/mx*88+6,X=i=>(i+.5)*100/W,ln=k=>weeks.map((w,i)=>`${X(i).toFixed(2)},${(100-yv(w[k])).toFixed(2)}`).join(' ');
  const bars=`<svg class="sline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="sarea" points="${X(0)},100 ${ln('d')} ${X(W-1)},100"/><polyline class="splan" points="${ln('p')}"/><polyline class="sdone" points="${ln('d')}"/></svg>`
   +weeks.map((w,i)=>`<button class="spt ${i===SW?'on':''}" data-sw="${i}" aria-label="Semaine du ${w.m.getDate()}/${w.m.getMonth()+1} : ${w.d} sur ${w.p}"><i class="pp" style="bottom:${yv(w.p)}%"></i><i class="pd" style="bottom:${yv(w.d)}%"></i></button>`).join('');
- const cal=[];for(let w=W-8;w<W;w++){for(let i=0;i<7;i++){const d=new Date(weeks[w].m);d.setDate(d.getDate()+i);const k=iso(d);cal.push(`<i class="cd ${days[k]||'fut'} ${k===today?'tdy':''}" title="${esc(shortDay(k))}"></i>`)}}
+ const cal=[];for(let w=W-4;w<W;w++){for(let i=0;i<7;i++){const d=new Date(weeks[w].m);d.setDate(d.getDate()+i);const k=iso(d);cal.push(`<i class="cd ${days[k]||'fut'} ${k===today?'tdy':''}" title="${esc(shortDay(k))}"></i>`)}}
  const tk=Object.entries(typ).sort((a,b)=>b[1]-a[1]),tm=Math.max(1,...tk.map(x=>x[1]));
  const kh=Object.entries(S.kh||{}).filter(([,h])=>h.length).sort((a,b)=>a[1][a[1].length-1][0]<b[1][b[1].length-1][0]?1:-1).slice(0,8);
  const rh=(S.rh||[]).slice(-6).reverse();norm();
@@ -611,7 +611,7 @@ V.stats=()=>{
  <div class="schart"><div class="sax"><span>${mx}</span><span>0</span></div><div class="sbars">${bars}</div></div>
  <div class="sxl"><span>${weeks[0].m.getDate()}/${weeks[0].m.getMonth()+1}</span><span>Cette semaine</span></div>
  <div class="lg"><span><i class="k ln"></i>Faites</span><span><i class="k ln dash"></i>Prévues</span></div></div>
- <div class="card"><h2>8 dernières semaines</h2><div class="cdh">${DAYS.map(n=>`<span>${n[0]}</span>`).join('')}</div><div class="cal">${cal.join('')}</div>
+ <div class="card"><h2>4 dernières semaines</h2><div class="cdh">${DAYS.map(n=>`<span>${n[0]}</span>`).join('')}</div><div class="cal">${cal.join('')}</div>
  <div class="lg"><span><i class="k cd done"></i>Tout fait</span><span><i class="k cd part"></i>Commencé</span><span><i class="k cd miss"></i>Manqué</span><span><i class="k cd rest"></i>Repos</span></div></div>
  <div class="card"><h2>Badminton</h2><div class="muted">Activations avant séance faites : <b class="ink">${bDone} sur ${bPlan}</b></div></div>
  <div class="card"><h2>Par type de séance</h2>${tk.length?tk.map(([t,n])=>`<div class="hb"><div class="hbl"><span>${esc(t)}</span><b>${n}</b></div><div class="hbt"><i style="width:${n/tm*100}%"></i></div></div>`).join(''):'<div class="muted">Aucune séance complète pour l’instant.</div>'}</div>
@@ -797,7 +797,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.11';
+const VER='2026-12-15.12';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
