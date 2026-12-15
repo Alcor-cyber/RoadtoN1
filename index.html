@@ -216,6 +216,19 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 .gcard{position:relative}.gcard>h2{padding-right:46px}
 .noeq{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center;padding:0}
 .noeq svg{width:22px;height:22px}.noeq.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sbars{position:relative;gap:0}.sline{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sline polyline,.sline polygon{vector-effect:non-scaling-stroke}.sdone{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.splan{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4;opacity:.7}.sarea{fill:var(--blue);opacity:.1}
+.spt{position:relative;height:100%;border:0;background:none;padding:0;z-index:1}
+.spt i{position:absolute;left:50%;width:9px;height:9px;margin:0 0 -4.5px -4.5px;border-radius:50%}
+.spt .pd{background:var(--blue);box-shadow:0 0 0 2px var(--card)}.spt .pp{width:5px;height:5px;margin:0 0 -2.5px -2.5px;background:var(--mute);opacity:.6}
+.spt.on .pd{background:var(--acc);width:13px;height:13px;margin:0 0 -6.5px -6.5px}.spt.on::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--acc);opacity:.6}
+.lg .k.ln{height:3px;width:16px;border-radius:2px;background:var(--blue)}.lg .k.ln.dash{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
+.kc{padding:8px 0;border-bottom:1px solid var(--line)}.kc:last-of-type{border:0}.kc .kr{border:0;padding:0}
+.kspark{position:relative;height:44px;margin:8px 4px 0}.kspark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kspark polyline{fill:none;stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kspark i{position:absolute;width:7px;height:7px;margin:0 0 -3.5px -3.5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px var(--card)}.kspark i.last{background:var(--acc);width:10px;height:10px;margin:0 0 -5px -5px}
+.kax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -582,7 +595,9 @@ V.stats=()=>{
   weeks.push(wk)}
  const rate=gPlan?Math.round(gDone/gPlan*100):0,mx=Math.max(3,...weeks.map(w=>Math.max(w.p,w.d)));
  const sw=SW>=0?weeks[SW]:null;
- const bars=weeks.map((w,i)=>{const hp=w.p/mx*100,hd=w.d/mx*100;return `<button class="sbar ${i===SW?'on':''} ${i===W-1?'now':''}" data-sw="${i}" aria-label="Semaine du ${w.m.getDate()}/${w.m.getMonth()+1} : ${w.d} sur ${w.p}"><i class="tr" style="height:${hp}%"></i><i class="fl" style="height:${hd}%"></i></button>`}).join('');
+ const yv=v=>v/mx*88+6,X=i=>(i+.5)*100/W,ln=k=>weeks.map((w,i)=>`${X(i).toFixed(2)},${(100-yv(w[k])).toFixed(2)}`).join(' ');
+ const bars=`<svg class="sline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="sarea" points="${X(0)},100 ${ln('d')} ${X(W-1)},100"/><polyline class="splan" points="${ln('p')}"/><polyline class="sdone" points="${ln('d')}"/></svg>`
+  +weeks.map((w,i)=>`<button class="spt ${i===SW?'on':''}" data-sw="${i}" aria-label="Semaine du ${w.m.getDate()}/${w.m.getMonth()+1} : ${w.d} sur ${w.p}"><i class="pp" style="bottom:${yv(w.p)}%"></i><i class="pd" style="bottom:${yv(w.d)}%"></i></button>`).join('');
  const cal=[];for(let w=W-8;w<W;w++){for(let i=0;i<7;i++){const d=new Date(weeks[w].m);d.setDate(d.getDate()+i);const k=iso(d);cal.push(`<i class="cd ${days[k]||'fut'} ${k===today?'tdy':''}" title="${esc(shortDay(k))}"></i>`)}}
  const tk=Object.entries(typ).sort((a,b)=>b[1]-a[1]),tm=Math.max(1,...tk.map(x=>x[1]));
  const kh=Object.entries(S.kh||{}).filter(([,h])=>h.length).sort((a,b)=>a[1][a[1].length-1][0]<b[1][b[1].length-1][0]?1:-1).slice(0,8);
@@ -592,15 +607,19 @@ V.stats=()=>{
  <div class="card st"><b>${rate}<small> %</small></b><span>réalisées sur prévues</span></div>
  <div class="card st"><b>${mins>=60?Math.floor(mins/60)+'<small> h </small>'+String(Math.round(mins%60)).padStart(2,'0'):Math.round(mins)+'<small> min</small>'}</b><span>temps à la salle (estimé)</span></div>
  <div class="card st"><b>${streak()}</b><span>jours d’affilée</span></div></div>
- <div class="card"><h2>Régularité</h2><div class="muted">${sw?`Semaine du ${sw.m.getDate()}/${sw.m.getMonth()+1} : <b class="ink">${sw.d} séance${sw.d>1?'s':''} sur ${sw.p}</b>${sw.part?' · '+sw.part+' commencée'+(sw.part>1?'s':''):''}`:'Séances salle complètes par semaine, 12 dernières semaines. Touchez une barre.'}</div>
+ <div class="card"><h2>Régularité</h2><div class="muted">${sw?`Semaine du ${sw.m.getDate()}/${sw.m.getMonth()+1} : <b class="ink">${sw.d} séance${sw.d>1?'s':''} sur ${sw.p}</b>${sw.part?' · '+sw.part+' commencée'+(sw.part>1?'s':''):''}`:'Séances salle complètes par semaine, 12 dernières semaines. Touchez un point.'}</div>
  <div class="schart"><div class="sax"><span>${mx}</span><span>0</span></div><div class="sbars">${bars}</div></div>
  <div class="sxl"><span>${weeks[0].m.getDate()}/${weeks[0].m.getMonth()+1}</span><span>Cette semaine</span></div>
- <div class="lg"><span><i class="k fl"></i>Faites</span><span><i class="k tr"></i>Prévues</span></div></div>
+ <div class="lg"><span><i class="k ln"></i>Faites</span><span><i class="k ln dash"></i>Prévues</span></div></div>
  <div class="card"><h2>8 dernières semaines</h2><div class="cdh">${DAYS.map(n=>`<span>${n[0]}</span>`).join('')}</div><div class="cal">${cal.join('')}</div>
  <div class="lg"><span><i class="k cd done"></i>Tout fait</span><span><i class="k cd part"></i>Commencé</span><span><i class="k cd miss"></i>Manqué</span><span><i class="k cd rest"></i>Repos</span></div></div>
  <div class="card"><h2>Badminton</h2><div class="muted">Activations avant séance faites : <b class="ink">${bDone} sur ${bPlan}</b></div></div>
  <div class="card"><h2>Par type de séance</h2>${tk.length?tk.map(([t,n])=>`<div class="hb"><div class="hbl"><span>${esc(t)}</span><b>${n}</b></div><div class="hbt"><i style="width:${n/tm*100}%"></i></div></div>`).join(''):'<div class="muted">Aucune séance complète pour l’instant.</div>'}</div>
- <div class="card"><h2>Charges</h2>${kh.length?kh.map(([n,h])=>{const a=h[0][1],z=h[h.length-1][1],dl=Math.round((z-a)*10)/10;return `<div class="kr"><span>${esc(n)}</span><b>${z} kg</b><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?dl:'='}</em></div>`}).join('')+'<div class="note">Écart depuis la première séance enregistrée, phases du cycle comprises.</div>':'<div class="muted">Les charges seront enregistrées à chaque exercice validé. Ajustez-les en séance avec − et +.</div>'}</div>
+ <div class="card"><h2>Charges</h2>${kh.length?kh.map(([n,h])=>{const a=h[0][1],z=h[h.length-1][1],dl=Math.round((z-a)*10)/10,t=x=>parse(x).getTime(),t0=t(h[0][0]),t1=t(h[h.length-1][0]),lo=Math.min(...h.map(x=>x[1])),hi=Math.max(...h.map(x=>x[1])),
+  px=d=>h.length<2||t1===t0?50:4+(t(d)-t0)/(t1-t0)*92,py=v=>hi===lo?50:10+(v-lo)/(hi-lo)*80,pts=h.map(x=>`${px(x[0]).toFixed(2)},${(100-py(x[1])).toFixed(2)}`).join(' ');
+  return `<div class="kc"><div class="kr"><span>${esc(n)}</span><b>${z} kg</b><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?dl:'='}</em></div>
+  <div class="kspark"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${h.length>1?`<polyline points="${pts}"/>`:''}</svg>${h.map((x,i)=>`<i class="${i===h.length-1?'last':''}" style="left:${px(x[0])}%;bottom:${py(x[1])}%" title="${esc(shortDay(x[0]))} : ${x[1]} kg"></i>`).join('')}</div>
+  <div class="kax"><span>${esc(shortDay(h[0][0]))} · ${a} kg</span><span>${h.length>1?esc(shortDay(h[h.length-1][0]))+' · '+z+' kg':''}</span></div></div>`}).join('')+'<div class="note">Évolution depuis la première séance enregistrée, phases du cycle comprises.</div>':'<div class="muted">Les charges seront enregistrées à chaque exercice validé. Ajustez-les en séance avec − et +.</div>'}</div>
  <div class="card"><h2>Classement</h2><div class="rk">${DISC.map(([k,n])=>`<div><span>${n}</span><b>${esc(S.rangs[k])}</b></div>`).join('')}</div>
  ${rh.length?'<div class="rkh">'+rh.map(x=>`<div><span>${esc(shortDay(x.d))}</span><b>S ${esc(x.s)} · D ${esc(x.dd)} · M ${esc(x.m)}</b></div>`).join('')+'</div>':'<div class="muted" style="margin-top:8px">L’historique se remplira à chaque changement de classement dans Profil.</div>'}</div>`};
 
@@ -778,7 +797,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.10';
+const VER='2026-12-15.11';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
