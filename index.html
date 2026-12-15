@@ -212,6 +212,9 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 .kr em{font-style:normal;font-size:13px;font-weight:700;text-align:right;color:var(--mute)}.kr em.up{color:var(--ok)}.kr em.dn{color:var(--acc)}
 .rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rk div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.rk span{display:block;font-size:12px;color:var(--mute)}.rk b{font-family:"Barlow Condensed";font-size:28px}
 .rkh{margin-top:10px}.rkh div{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.rkh span{color:var(--mute)}
+.gcard{position:relative}.gcard>h2{padding-right:46px}
+.noeq{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center;padding:0}
+.noeq svg{width:22px;height:22px}.noeq.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -235,7 +238,7 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 <div class="toast" id="toast"></div>
 <div id="run" hidden></div>
 <div id="sheet" hidden></div>
-<script src="fiches.js?v=2" charset="utf-8"></script>
+<script src="fiches.js?v=3" charset="utf-8"></script>
 <script>
 {
 const RANKS=['NC','P12','P11','P10','D9','D8','D7','R6','R5','R4','N3','N2','N1'];
@@ -444,8 +447,45 @@ const VAR={
 function vary(e,c){const v=VAR[e.n];if(!v)return e;const L=v.length+1,i=((c%L)+L)%L;if(!i)return e;const[n,cue,k,z]=v[i-1];return Object.assign({},e,{n,cue,base:e.n,k:k||0,z})}
 function rx(e,p){return e.r?e.r[Math.min(p,e.r.length-1)]:RX[e.c][p]}
 const shortDay=k=>{const t=parse(k).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});return t[0].toUpperCase()+t.slice(1)};
-function gymItem(sid,date,time,from){const ph=phaseOf(date),ex=fit(sid,ph.i).map(e=>vary(e,ph.c));
- return{id:from?sid+'@'+from:sid,sid,t:SESS[sid].t,s:from?'Rattrapage de la séance du '+shortDay(from):SESS[sid].s,time,ex,gym:true,min:sessMin(ex,ph.i),moved:from||null,orig:from||date}}
+// --- version sans matériel (poids du corps) ---
+const FB=['3 × 15 · descente 3 s · repos 60 s','4 × 12 · descente 4 s, pause 1 s · repos 75 s','3 × 10 + 4 squats sautés · repos 90 s','2 × 15 · facile · repos 60 s'],
+ FU=['3 × 10 / jambe · repos 60 s','4 × 8 / jambe · descente 3 s · repos 75 s','3 × 6 / jambe + 3 sauts · repos 90 s','2 × 10 / jambe · repos 60 s'],
+ HB=['3 × 12 · repos 60 s','4 × 10 · descente 3 s · repos 75 s','3 × 8 explosif · repos 75 s','2 × 12 · repos 60 s'];
+const BW={'Échauffement':['Échauffement sans matériel',0,'Jumping jacks, montées de genoux, mobilité hanches et chevilles, 1 série légère des 2 premiers exercices'],
+ 'Presse à cuisses':['Squat tempo au poids du corps',FB,'Descente en 3 s : sans charge, c’est le tempo qui travaille'],
+ 'Hack squat (ou squat à la Smith machine)':['Squat bulgare pied sur une chaise',FU,'Genou avant dans l’axe du pied'],
+ 'Fente bulgare à la Smith machine':['Fentes arrière au poids du corps',FU,'Grand pas, deux genoux à 90°'],
+ 'Leg curl assis':['Pont ischios talons sur une chaise',['3 × 12 · repos 60 s','3 × 10 / jambe · repos 60 s','3 × 8 / jambe · repos 75 s','2 × 12 · repos 60 s'],'Descendre le bassin en 3 s'],
+ 'Leg extension unilatéral':['Chaise contre un mur',['3 × 40 s','3 × 50 s','3 × 45 s','2 × 30 s'],'Cuisses à l’horizontale, dos collé au mur'],
+ 'Machine adducteurs':['Copenhagen plank',['3 × 20 s / côté','3 × 30 s / côté','3 × 30 s / côté','2 × 20 s / côté'],'Genou sur la chaise pour commencer'],
+ 'Machine abducteurs':['Pont fessier unilatéral',['3 × 12 / jambe','3 × 15 / jambe','3 × 12 / jambe','2 × 12 / jambe'],'Bassin bien horizontal'],
+ 'Mollets à la machine (ou presse)':['Mollets excentriques sur marche',['3 × 15 / jambe','4 × 12 / jambe','3 × 12 / jambe','2 × 12 / jambe'],'3 s de descente, talon bien bas'],
+ 'Tirage vertical à la poulie haute':['Rowing à la serviette (porte ou poteau)',HB,'Porte verrouillée, corps gainé'],
+ 'Chest press à la machine':['Pompes',HB,'Coudes à 45°, corps gainé'],
+ 'Rowing assis à la poulie basse':['Superman W au sol',['3 × 12','3 × 15','3 × 12','2 × 10'],'Tirer les coudes vers les côtes'],
+ 'Développé épaules à la machine':['Pompes piquées',['3 × 8 · repos 60 s','4 × 8 · repos 75 s','3 × 6 · repos 75 s','2 × 8 · repos 60 s'],'Hanches hautes, tête vers le sol'],
+ 'Rotations externes à la poulie':['Rotations externes allongé sans charge',['3 × 15 / côté','3 × 15 / côté','3 × 12 / côté','2 × 12 / côté'],'Coude collé au flanc, 3 s de descente'],
+ 'Face pull à la poulie haute':['Y-T-W allongé au sol',['3 × 8','3 × 10','3 × 8','2 × 6'],'Omoplates basses, 2 s par lettre'],
+ 'Oiseau au pec deck inversé':['Oiseau buste penché sans charge',0,'Pause 2 s bras ouverts'],
+ 'Bûcheron à la poulie (haut → bas)':['Grimpeur croisé',['3 × 30 s','3 × 40 s','3 × 30 s','2 × 30 s'],'Genou vers le coude opposé'],
+ 'Pallof press à la poulie':['Planche latérale',['3 × 30 s / côté','3 × 40 s / côté','3 × 40 s / côté','2 × 30 s / côté'],'Bassin haut, corps aligné'],
+ 'Presse à cuisses explosive':['Squats sautés au poids du corps',['3 × 8 · repos 60 s','4 × 6 · repos 90 s','5 × 5 hauteur max · repos 2 min','2 × 6'],'Atterrir silencieux'],
+ 'Squat sauté à la Smith machine':['Fentes sautées alternées',['3 × 6 / jambe · repos 60 s','4 × 5 / jambe · repos 75 s','4 × 4 / jambe vite · repos 90 s','3 × 5 / jambe · repos 60 s'],'Réception directement en fente'],
+ 'Box jump':['Saut en longueur sans élan',0,'Atterrir et tenir 2 s'],
+ 'Mollets sautés à la presse':['Pogos (sauts chevilles)',['3 × 15','4 × 15','4 × 20 vite','2 × 12'],'Contacts très courts'],
+ 'Sprints sur vélo d’assaut ou rameur':['Sprints sur place',0,'Genoux hauts, bras actifs'],
+ 'Relevés de jambes à la chaise romaine':['Relevés de jambes au sol',0,'Bas du dos collé au sol'],
+ 'Intermittent 15/15 au vélo, rameur ou tapis':['Intermittent 15/15 sans matériel',0,'15 s fort / 15 s facile'],
+ 'Stepper ou escalier':['Montées de marche',0,'Pied entier sur la marche'],
+ 'Équilibre unipodal sur coussin':['Équilibre unipodal yeux fermés',0,'Yeux fermés : prévention entorse'],
+ 'Mollets excentriques à la machine':['Mollets excentriques sur marche',0,'Monter à deux pieds, descendre sur un en 3 s'],
+ 'Extensions lombaires au banc':['Superman au sol',0,'Regard vers le sol'],
+ 'Crunch à la poulie haute':['Dead bug',['3 × 8 / côté','3 × 10 / côté','3 × 10 / côté','2 × 8 / côté'],'Bas du dos collé au sol'],
+ 'Vélo ou elliptique très facile':['Marche rapide ou footing très facile',0,'Respiration nasale']};
+BW['Bûcheron à la poulie']=BW['Bûcheron à la poulie (haut → bas)'];
+function bw(e){const m=BW[e.n];if(!m)return e;return Object.assign({},e,{n:m[0],r:m[1]||e.r,cue:m[2]||e.cue,bw:1})}
+function gymItem(sid,date,time,from){const ph=phaseOf(date),nq=!!(S.noeq||{})[date],ex=fit(sid,ph.i).map(e=>nq?bw(e):vary(e,ph.c));
+ return{id:(from?sid+'@'+from:sid)+(nq?'~pdc':''),sid,t:SESS[sid].t,s:(nq?'Sans matériel · ':'')+(from?'Rattrapage de la séance du '+shortDay(from):SESS[sid].s),time,ex,gym:true,noeq:nq,min:sessMin(ex,ph.i),moved:from||null,orig:from||date}}
 function dayItems(date){
  const d=dow(parse(date)),P=plan(),out=[],M=S.moves||{};
  if(S.bad[d]!=null)out.push({id:'bad',t:'Badminton',s:'Activation avant séance',time:S.bad[d],ex:BADPRE,bad:true});
@@ -480,11 +520,11 @@ V.jour=()=>{
  const blocks=items.map((it,ix)=>{const g=prog(sel,it);
   if(it.info)return `<div class="card info"><span class="tag">Salle</span><h2 style="margin-top:8px">${esc(it.t)}</h2><div class="muted">${esc(it.s)}</div></div>`;
   if(it.id!=='rest'){tot+=g.n;dn+=g.c}
-  return `<div class="card"><span class="tag ${it.bad?'bad':''}">${it.bad?'Badminton':it.gym?'Salle':'Repos'}${it.time?' · '+esc(it.time):''}</span>
+  return `<div class="card ${it.gym?'gcard':''}"><span class="tag ${it.bad?'bad':''}">${it.bad?'Badminton':it.gym?(it.noeq?'Sans matériel':'Salle'):'Repos'}${it.time?' · '+esc(it.time):''}</span>${it.gym&&ix===items.findIndex(x=>x.gym)?`<button class="noeq ${it.noeq?'on':''}" data-noeq="1" aria-pressed="${it.noeq}" aria-label="${it.noeq?'Revenir à la séance en salle':'Pas accès à la salle : séance sans matériel'}">${ICO.nodb}</button>`:''}
   <h2 style="margin-top:8px">${esc(it.t)}</h2><div class="muted">${esc(it.s)}${it.min?' · ≈ '+it.min+' min':''} · ${g.c}/${g.n}</div>
   ${it.id!=='rest'?`<button class="go ${it.bad?'b':''}" data-go="${ix}">${it.bad?ICO.shuttle:ICO.dumbbell}<span>${g.c===g.n?'Refaire la séance':g.c?'Reprendre la séance':'Lancer la séance'}</span></button>`:''}
   ${it.gym&&g.c<g.n?moveUI(it,ix):''}
-  ${it.gym?(S.poids?`<div class="note">Charges estimées : finir chaque série avec 2 répétitions en réserve.${advice().map(x=>'<br>'+esc(x)).join('')}</div>`:`<div class="note">Renseignez votre poids dans Profil pour obtenir les charges.</div>`):''}
+  ${it.noeq?`<div class="note">Séance au poids du corps : une chaise, un mur et une marche suffisent. Trop facile ? Ralentissez la descente.</div>`:it.gym?(S.poids?`<div class="note">Charges estimées : finir chaque série avec 2 répétitions en réserve.${advice().map(x=>'<br>'+esc(x)).join('')}</div>`:`<div class="note">Renseignez votre poids dans Profil pour obtenir les charges.</div>`):''}
   ${it.ex.map((e,i)=>{const on=g.on.includes(i);return `<div class="ex ${on?'on':''}"><button class="ck ${on?'on':''}" data-k="${esc(g.k)}" data-i="${i}" aria-label="Fait : ${esc(e.n)}">${on?'✓':''}</button>
    <div class="exb" data-xp="${esc(g.k+'#'+i)}"><div class="nmr"><div class="nm">${esc(e.n)}</div><button class="qm" data-fiche="${esc(e.n)}" aria-label="Fiche de l’exercice ${esc(e.n)}">?</button></div>
    ${(()=>{const t=rx(e,it.gym?ph.i:0),op=EXPD.has(g.k+'#'+i),kg=it.gym?load(e,ph.i):0;return `<div class="rxl"><span class="rx">${esc(op?t:t.split(' · ')[0])}</span>${kg?`<span class="kg">≈ ${kg} kg</span>`:''}${!op&&(e.cue||t.includes(' · '))?'<span class="more" aria-hidden="true">détails</span>':''}</div>${op&&e.cue?`<div class="cue">${esc(e.cue)}</div>`:''}`})()}</div></div>`}).join('')}
@@ -593,6 +633,7 @@ function render(){head();document.getElementById('view').innerHTML=V[tab]();
 
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(tab==='jour')sel=sel||iso(new Date());render();scrollTo(0,0)});
 document.getElementById('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const x=e.target.closest('[data-xp]');if(x){const k=x.dataset.xp;EXPD.has(k)?EXPD.delete(k):EXPD.add(k);render()}return}const D=b.dataset;
+ if(D.noeq){S.noeq=S.noeq||{};const on=!S.noeq[sel];if(on)S.noeq[sel]=1;else delete S.noeq[sel];save();render();toast(on?'Séance sans matériel':'Retour à la séance en salle');return}
  if(D.sw!=null){SW=SW===+D.sw?-1:+D.sw;render();return}
  if(D.today){sel=iso(new Date());MV=null;render();return}
  if(D.go!=null){rOpen(+D.go);return}
@@ -645,7 +686,7 @@ document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('sheet').hidden)closeFiche()});
 
 // --- séance guidée ---
-const ICO={dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6v12M3.5 9v6M17.5 6v12M20.5 9v6M6.5 12h11"/></svg>',
+const ICO={nodb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6v12M3.5 9v6M17.5 6v12M20.5 9v6M6.5 12h11"/><path d="M3 3l18 18" stroke-width="2.6"/></svg>',dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6v12M3.5 9v6M17.5 6v12M20.5 9v6M6.5 12h11"/></svg>',
  shuttle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 16.5 5 3.5Q12 1.5 19 3.5l-4.5 13"/><path d="M12 16.5V2.6M6.6 8.2h10.8M7.6 11.5h8.8"/><path d="M9.5 16.5h5v1.5a2.5 2.5 0 0 1-5 0z" fill="currentColor"/></svg>'};
 let RUN=null,AC=null,WL=null;
 const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
@@ -736,7 +777,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.4';
+const VER='2026-12-15.5';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
