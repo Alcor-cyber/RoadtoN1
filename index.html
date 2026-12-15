@@ -171,10 +171,10 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 .mvd b{font-size:15px}.mvd span{font-size:12px;color:var(--mute)}
 .card.info{opacity:.8;border-style:dashed}
 .card.miss{border-color:var(--acc)}.card.miss .row .btn{margin-top:10px}
-header{position:sticky;top:0;z-index:6;transition:padding .2s}
-header.mini{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:10px}
-header.mini .ladders,header.mini .lbl,header.mini .top small,header.mini .pts span{display:none}
-header.mini .top h1{font-size:26px}header.mini .pts{font-size:24px}
+.minibar{position:fixed;left:0;right:0;top:0;z-index:6;background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 18px 10px;transform:translate3d(0,-100%,0);transition:transform .25s ease;will-change:transform;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.minibar.on{transform:translate3d(0,0,0)}
+.minibar .wrap{display:flex;justify-content:space-between;align-items:baseline}
+.minibar b{font-family:"Barlow Condensed";font-size:24px;line-height:1.1;letter-spacing:.2px}
 .dnc{display:grid;justify-items:center;gap:2px;text-align:center}
 .tdy{border:0;background:none;color:var(--blue);font-weight:600;font-size:14px;min-height:30px;padding:0 8px}
 :root[data-theme=dark] .tdy{color:#9fb4ff}
@@ -224,6 +224,7 @@ header.mini .top h1{font-size:26px}header.mini .pts{font-size:24px}
   <div class="ladders" id="ladder"></div>
   <div class="lbl"><span id="hFrom">—</span><span id="hTo">Objectif N1</span></div>
 </div></header>
+<div class="minibar" id="miniBar" aria-hidden="true"><div class="wrap"><b>Road to N1</b><b id="miniR"></b></div></div>
 <main><div class="wrap" id="view"></div></main>
 <nav id="nav">
   <button data-t="jour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aujourd'hui</button>
@@ -467,7 +468,7 @@ function norm(){if(!S.rangs||typeof S.rangs!=='object'){const r=RANKS.includes(S
 function head(){norm();
  const best=DISC.reduce((a,[k,n])=>RANKS.indexOf(S.rangs[k])>a.i?{i:RANKS.indexOf(S.rangs[k]),k,n}:a,{i:-1});
  document.getElementById('ladder').innerHTML=`<div class="ladder">${RANKS.slice(1).map((x,i)=>`<div class="${i+1===best.i?'cur':i+1<best.i?'past':''}${x==='N1'&&best.i!==12?' goal':''}">${x}</div>`).join('')}</div>`;
- document.getElementById('hPts').innerHTML=esc(RANKS[best.i])+'<span>meilleur classement</span>';
+ document.getElementById('hPts').innerHTML=esc(RANKS[best.i])+'<span>meilleur classement</span>';document.getElementById('miniR').textContent=RANKS[best.i];
  const left=12-best.i;document.getElementById('hFrom').textContent='En '+best.n.toLowerCase();
  document.getElementById('hTo').textContent=best.i>=12?'Objectif N1 atteint':left+' échelon'+(left>1?'s':'')+' avant N1';
  document.getElementById('hName').textContent=S.nom?S.nom+' · préparation physique':'Préparation physique badminton'}
@@ -624,7 +625,8 @@ document.getElementById('view').addEventListener('change',e=>{const t=e.target;
  v.addEventListener('touchend',e=>{if(!ok||(tab!=='jour'&&tab!=='semaine'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(Math.abs(dx)>70&&Math.abs(dy)<45&&(tab==='jour'||tab==='semaine')){const d=parse(sel);d.setDate(d.getDate()+(dx<0?1:-1)*(tab==='jour'?1:7));sel=iso(d);MV=null;render()}},{passive:true})}
 // --- en-tête qui se réduit ---
-{const h=document.querySelector('header');let mini=false;addEventListener('scroll',()=>{const y=scrollY;if(!mini&&y>90){mini=true;h.classList.add('mini')}else if(mini&&y<12){mini=false;h.classList.remove('mini')}},{passive:true})}
+{const m=document.getElementById('miniBar'),h=document.querySelector('header');let on=false,q=false;
+ addEventListener('scroll',()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;const v=scrollY>h.offsetHeight-40;if(v!==on){on=v;m.classList.toggle('on',v)}})},{passive:true})}
 
 // --- fiches d'exercice ---
 function openFiche(n,extra){const F=(window.RN1FICHES||{})[n],G=window.RN1FIG,box=document.getElementById('sheet');
@@ -734,7 +736,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.3';
+const VER='2026-12-15.4';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
