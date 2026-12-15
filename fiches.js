@@ -86,10 +86,10 @@ const seatBack=(x,y,len,ang,back)=>`<path class="eq" d="M${x-len/2} ${y}H${x+len
 const T={};
 // cardio
 T.velo={an:'p',per:1.1,eq:`<path class="eq" d="M82 87h16M91 88L100 124L124 74M118 72h16M76 137h58M100 124V137"/><circle class="eq" cx="100" cy="124" r="9"/>`,
-  A:{at:[92,84],tr:22,ua:55,fa:-15,th:58,sh:-12,th2:22,sh2:8},B:{at:[92,84],tr:22,ua:55,fa:-15,th:22,sh:8,th2:58,sh2:-12}};
-T.veloAssaut={...T.velo,eq:T.velo.eq+`<circle class="eq" cx="150" cy="115" r="20"/>`,dyn:J=>E.seg(E.mid(J.w,J.w2),20,16),A:{...T.velo.A,ua:62,fa:5,ua2:42,fa2:-25},B:{...T.velo.B,ua:42,fa:-25,ua2:62,fa2:5},per:.8};
+  A:{at:[92,84],tr:22,ua:5,fa:76,th:58,sh:-12,th2:22,sh2:8},B:{at:[92,84],tr:22,ua:5,fa:76,th:22,sh:8,th2:58,sh2:-12}};
+T.veloAssaut={...T.velo,eq:T.velo.eq+`<circle class="eq" cx="150" cy="115" r="20"/>`,dyn:J=>E.seg(E.mid(J.w,J.w2),20,16),A:{...T.velo.A,ua:22,fa:88,ua2:-5,fa2:62},B:{...T.velo.B,ua:-5,fa:62,ua2:22,fa2:88},per:.8};
 T.rameur={an:'p',per:2.2,eq:`<path class="eq" d="M30 128H170M30 128V137M170 128V137M150 128V100"/><circle class="eq" cx="160" cy="112" r="12"/>`,
-  dyn:J=>E.cab([150,106],J.w),A:{at:[84,124],tr:25,ua:120,fa:100,th:120,sh:30,ft:150},B:{at:[54,124],tr:-25,ua:80,fa:95,th:95,sh:95,ft:175,L:{}}};
+  dyn:J=>E.cab([150,106],J.w),A:{at:[84,124],tr:25,ua:112,fa:112,th:120,sh:30,ft:150},B:{at:[54,124],tr:-25,ua:80,fa:95,th:95,sh:95,ft:175,L:{}}};
 T.ski={per:1.6,eq:E.tower(150,14)+E.pul(150,24),dyn:J=>E.cab([150,24],J.w),A:{tr:-5,ua:150,fa:160,th:0},B:{tr:40,ua:20,fa:10,th:35,sh:-15}};
 T.tapis={per:.7,eq:`<path class="eq" d="M40 136L165 124M48 136V140M160 125V140M150 124L156 72M146 72h20"/>`,
   A:{at:[98,131],tr:10,ua:-35,fa:60,ua2:40,fa2:110,th:70,sh:-20,th2:-25,sh2:-40,ft2:60},B:{at:[98,131],tr:10,ua:40,fa:110,ua2:-35,fa2:60,th:-25,sh:-40,ft:60,th2:70,sh2:-20}};
@@ -248,16 +248,16 @@ T.pontChaise={an:'a',per:2.4,eq:E.bench(138,178,110)+'<path class="eq" d="M178 1
   A:{at:[150,106],tr:-93,hdA:-90,ua:-80,fa:-80,th:128,sh:108,ft:180},B:{at:[150,106],tr:-112,hdA:-100,ua:-80,fa:-80,th:109,sh:105,ft:180}};
 T.rowServiette={an:'a',per:2.4,eq:'<path class="eq" d="M174 140V18"/>',dyn:J=>E.band(J.w,[174,J.w[1]]),
   A:{at:[122,135],tr:-28,hdA:-20,ua:62,fa:62,th:28,sh:28,ft:90},B:{at:[122,135],tr:-12,hdA:-8,ua:-20,fa:85,th:12,sh:12,ft:90}};
-T.pompesPiquees={an:'t',per:2.4,A:{at:[166,138],tr:-112,hdA:-125,ua:-40,fa:-40,th:35,sh:35,ft:0},B:{at:[166,138],tr:-120,hdA:-135,ua:-60,fa:20,th:35,sh:35,ft:0}};
+T.pompesPiquees={an:'t',per:2.4,A:{at:[166,138],tr:-112,hdA:-125,ua:-40,fa:-40,th:35,sh:35,ft:0},B:{at:[166,138],tr:-120,hdA:-135,ua:20,fa:-60,th:35,sh:35,ft:0}};
 T.grimpeur={an:'t2',per:.9,A:{at:[164,138],tr:-75,hdA:-72,ua:0,fa:0,th:75,sh:75,th2:75,sh2:75,ft:0,ft2:0},B:{at:[164,138],tr:-75,hdA:-72,ua:0,fa:0,th:-85,sh:50,th2:75,sh2:75,ft:90,ft2:0}};
 T.plancheLat={an:'t',per:3,A:{at:[160,138],tr:-74,hdA:-74,ua2:0,fa2:-90,ua:180,fa:180,th:74,sh:74,ft:0},B:{at:[160,138],tr:-82,hdA:-80,ua2:0,fa2:-90,ua:180,fa:180,th:82,sh:82,ft:0}};
-T.supermanW={an:'p',per:2.4,A:{at:[104,131],tr:-90,hdA:-90,ua:-95,fa:-95,th:90,sh:90,ft:180},B:{at:[104,131],tr:-80,hdA:-78,ua:150,fa:-120,th:94,sh:94,ft:180}};
+T.supermanW={an:'p',per:2.4,A:{at:[104,131],tr:-90,hdA:-90,ua:-95,fa:-95,th:90,sh:90,ft:180},B:{at:[104,131],tr:-80,hdA:-78,ua:-118,fa:-165,th:94,sh:94,ft:180}};
 T.superman={an:'p',per:2.6,A:{at:[104,131],tr:-90,hdA:-90,ua:-92,fa:-92,th:90,sh:90,ft:180},B:{at:[104,131],tr:-76,hdA:-74,ua:-112,fa:-112,th:102,sh:102,ft:180}};
 T.ytw={an:'p',per:2.6,A:{at:[104,131],tr:-90,hdA:-90,ua:92,fa:92,th:90,sh:90,ft:180},B:{at:[104,131],tr:-83,hdA:-82,ua:250,fa:250,th:90,sh:90,ft:180}};
 T.releveSol={an:'p',per:2.6,A:{at:[96,131],tr:-90,hdA:-90,ua:92,fa:92,th:86,sh:86,ft:180},B:{at:[96,131],tr:-90,hdA:-90,ua:92,fa:92,th:178,sh:178,ft:90}};
 T.echauffement={...T.velo};
 // positions sur le ventre : personnage retourné (visage et poitrine vers le sol)
-['pompes','planche','gainage','legCurlAllonge','roue','supermanW','superman','ytw','grimpeur','pompesPiquees','plancheLat','plancheLatPoulie'].forEach(k=>{T[k]=Object.assign({},T[k],{prone:1})});
+['pompes','planche','gainage','legCurlAllonge','copenhague','supermanW','superman','ytw','grimpeur','pompesPiquees','plancheLat','plancheLatPoulie'].forEach(k=>{T[k]=Object.assign({},T[k],{prone:1})});
 
 // --- rendu ---
 const ease=u=>(1-Math.cos(u*Math.PI*2))/2;
