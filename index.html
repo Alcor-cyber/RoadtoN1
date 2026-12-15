@@ -140,6 +140,7 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 .fig .fig path,.fig .ghost path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .fig .fig .far{opacity:.42}.fig .fig .hd{fill:currentColor;stroke:none}
 .fig .ghost path{opacity:.1}.fig .ghost .hd{fill:currentColor;opacity:.1}
+.fig .spr .far{opacity:.62}.fig .ghost.spr{opacity:.13}.fig .ghost.spr .far{opacity:1}
 .fig .eq{stroke:var(--mute);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}.fig .eqf{fill:var(--line)}
 .fig .gr{stroke:var(--line);stroke-width:2}.fig .mv{stroke:#1f45c9;stroke-width:3.5;fill:none;stroke-linecap:round}.fig .mvf{fill:#1f45c9}
 :root[data-theme=dark] .fig .mv{stroke:#8fa6ff}:root[data-theme=dark] .fig .mvf{fill:#8fa6ff}
@@ -238,7 +239,7 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 <div class="toast" id="toast"></div>
 <div id="run" hidden></div>
 <div id="sheet" hidden></div>
-<script src="fiches.js?v=3" charset="utf-8"></script>
+<script src="fiches.js?v=4" charset="utf-8"></script>
 <script>
 {
 const RANKS=['NC','P12','P11','P10','D9','D8','D7','R6','R5','R4','N3','N2','N1'];
@@ -777,7 +778,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.5';
+const VER='2026-12-15.6';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
