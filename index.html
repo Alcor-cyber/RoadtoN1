@@ -239,7 +239,7 @@ svg.fig{width:100%;display:block;max-height:260px;color:var(--ink)}
 <div class="toast" id="toast"></div>
 <div id="run" hidden></div>
 <div id="sheet" hidden></div>
-<script src="fiches.js?v=6" charset="utf-8"></script>
+<script src="fiches.js?v=7" charset="utf-8"></script>
 <script>
 {
 const RANKS=['NC','P12','P11','P10','D9','D8','D7','R6','R5','R4','N3','N2','N1'];
@@ -778,7 +778,7 @@ render();gsync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors ligne : l’app continue de fonctionner'));
 // --- mise à jour automatique (écran d'accueil iPhone) ---
-const VER='2026-12-15.8';
+const VER='2026-12-15.9';
 async function upd(){if(location.protocol!=='https:'||RUN)return;try{const t=await(await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){toast('Mise à jour…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),600)}}catch(e){}}
 upd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
